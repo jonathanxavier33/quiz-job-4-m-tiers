@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Show — jeu complet (un seul fichier)</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--panel2:#18224a;--line:#2a3560;--ink:#f7ecd9;--dim:#9aa5c4;--gold:#ffc21c;--gold2:#e0a800;--good:#31c46f;--bad:#e5484d;--info:#58a6ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 44px);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 16px 110px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.logo{font-size:22px;font-weight:900;letter-spacing:.05em;color:var(--gold);text-transform:uppercase;cursor:pointer}
+.pill{background:#0e1530;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--dim)}
+.pill b{color:var(--ink)}
+.spacer{flex:1}
+.note{font-size:12.5px;color:var(--dim);background:#0e1530;border:1px dashed var(--line);border-radius:10px;padding:7px 12px;margin-bottom:14px;line-height:1.5}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.stage{min-height:430px;display:flex;flex-direction:column;justify-content:center}
+.center{text-align:center}
+h2.big{font-size:30px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;margin-bottom:10px}
+h3.mid{font-size:20px;font-weight:800;text-transform:uppercase;margin-bottom:8px}
+.sub{color:var(--dim);font-size:14.5px;line-height:1.55}
+.rolegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.mode{background:#0e1530;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;cursor:pointer;color:var(--ink);transition:.15s}
+.mode:hover{border-color:var(--gold);transform:translateY(-2px)}
+.mode .t{font-size:17px;font-weight:800;text-transform:uppercase;color:var(--gold)}
+.mode p{color:var(--dim);font-size:13px;margin-top:6px;line-height:1.5}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}
+.tcard{background:#0e1530;border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:center;transition:.15s;color:var(--ink)}
+.tcard:hover{transform:translateY(-3px);border-color:var(--acc)}
+.tcard .em{font-size:34px}
+.tcard .nm{font-weight:800;font-size:14.5px;margin-top:8px;line-height:1.3}
+.tcard .tg{font-size:12px;color:var(--dim);margin-top:5px}
+.tcard .bd{display:inline-block;margin-top:9px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--bg);background:var(--acc);border-radius:999px;padding:3px 10px}
+.btn{background:linear-gradient(180deg,#ffd34d,var(--gold2));color:#1a1206;border:none;border-radius:12px;padding:13px 22px;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:.15s;box-shadow:0 4px 14px rgba(255,194,28,.25)}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:#0e1530;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.good{background:linear-gradient(180deg,#4ad684,#22a35a)}
+.btn.bad{background:linear-gradient(180deg,#f26a6f,#c73540)}
+.btn.small{padding:8px 14px;font-size:12.5px}
+.btn.buzz{width:100%;padding:22px;font-size:22px;background:linear-gradient(180deg,#ff5f6d,#d63046);color:#fff}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.players{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pbadge{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.pbadge .sc{color:var(--gold)}
+.pbadge .cd{font-size:11px;color:var(--dim)}
+.pbadge.win{border-color:var(--good)}
+.qcard{background:#0e1530;border:1px solid var(--line);border-radius:14px;padding:20px;margin:12px 0}
+.qtext{font-size:21px;font-weight:800;line-height:1.4}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.chbtn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;text-align:left;font-size:15.5px;font-weight:700;color:var(--ink);cursor:pointer;transition:.15s}
+.chbtn:hover{border-color:var(--gold)}
+.chbtn.picked{border-color:var(--gold);background:#1c2447}
+.chbtn.ok{border-color:var(--good);background:#0f2a1c}
+.chbtn.ko{border-color:var(--bad);background:#2a0f14}
+.chbtn.dim{opacity:.5}
+.chbtn:disabled{cursor:default}
+.letter{display:inline-block;width:24px;height:24px;border-radius:6px;background:var(--gold);color:#1a1206;font-weight:900;text-align:center;line-height:24px;margin-right:9px;font-size:13px}
+.timerbar{height:9px;background:#0e1530;border-radius:999px;overflow:hidden;margin-top:14px}
+.timerbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffdf7a);border-radius:999px;transition:width .12s linear}
+.tlabel{font-size:12px;color:var(--dim);margin-top:5px;text-align:right}
+.explain{margin-top:12px;font-size:13.5px;color:var(--dim);background:#0e1530;border-left:3px solid var(--gold);border-radius:8px;padding:10px 14px}
+.hostbar{position:fixed;left:0;right:0;bottom:0;background:rgba(10,14,28,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:11px 16px;z-index:40}
+.hostbar .inner{max-width:1080px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.toasts{position:fixed;top:14px;right:14px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:340px}
+.toast{background:#0e1530;border:1px solid var(--line);border-left:4px solid var(--info);border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:700;animation:tin .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.good{border-left-color:var(--good)}
+.toast.bad{border-left-color:var(--bad)}
+.toast.vol{border-left-color:var(--gold)}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.stealhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stealhead .fbadge{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:#1c2447;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.rules{font-size:13px;color:var(--dim);background:#0e1530;border-radius:10px;padding:10px 14px;line-height:1.55;margin-top:10px}
+.rules b{color:var(--ink)}
+.plays{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.playrow{background:#0e1530;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:700}
+.victims{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.victim{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:14.5px;font-weight:800;cursor:pointer;color:var(--ink);transition:.15s}
+.victim:hover{border-color:var(--gold)}
+.victim:disabled{opacity:.45;cursor:not-allowed}
+.victim .pts{color:var(--gold);font-size:12.5px;display:block;margin-top:4px}
+.duelvs{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}
+.duelvs .who{font-size:20px;font-weight:900}
+.duelvs .vs{color:var(--gold);font-weight:900;letter-spacing:.1em}
+.buzzflash{color:var(--gold);font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
+.wordcard{text-align:center;padding:26px}
+.word{font-size:42px;font-weight:900;letter-spacing:.02em}
+.ipa{font-size:19px;color:var(--gold);margin-top:6px;font-weight:700}
+.hint{font-size:13.5px;color:var(--dim);margin-top:8px}
+.speaker{display:inline-block;margin-top:12px;font-size:14px;font-weight:800;background:#1c2447;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.pollOpts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pollres{margin-top:14px}
+.pbar{background:#0e1530;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}
+.pbar .lbl{font-weight:800;font-size:14.5px}
+.pbar .track{height:10px;background:#1a2342;border-radius:999px;margin-top:8px;overflow:hidden}
+.pbar .track i{display:block;height:100%;background:var(--gold);border-radius:999px}
+.pbar.win{border-color:var(--good)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:16px;margin:22px 0 6px}
+.pcol{text-align:center;width:150px}
+.pcol .av{font-size:40px}
+.pcol .nm{font-weight:900;font-size:15px;margin-top:4px}
+.pcol .pt{color:var(--gold);font-weight:800;font-size:13px}
+.pcol .bar{background:linear-gradient(180deg,#2b3a77,#1a2342);border:1px solid var(--line);border-radius:10px 10px 0 0;margin-top:8px}
+.pcol .medal{font-size:22px;margin-top:4px}
+.finalname{font-size:38px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.04em}
+.vsline{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0}
+.avatar{font-size:40px}
+.code-big{font-size:38px;font-weight:900;letter-spacing:.3em;color:var(--gold);margin:8px 0}
+.inp{width:100%;background:#0e1530;border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink);font-size:17px;font-weight:800;text-align:center;letter-spacing:.15em}
+.inp:focus{outline:none;border-color:var(--gold)}
+.inp::placeholder{color:#55608a;letter-spacing:.05em;font-weight:600}
+.avgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+.avbtn{font-size:26px;padding:8px;border-radius:12px;background:#0e1530;border:2px solid var(--line);cursor:pointer}
+.avbtn.on{border-color:var(--gold);background:#1c2447}
+.checkline{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:14px;font-size:14px;font-weight:700}
+.checkline input{width:17px;height:17px;accent-color:var(--gold)}
+.mini{font-size:12px;color:var(--dim)}
+.voltag{display:inline-flex;align-items:center;gap:5px;background:#1c2447;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;color:var(--gold)}
+.phone{max-width:520px;margin:0 auto}
+.wait{padding:40px 10px;text-align:center}
+.wait .av{font-size:44px}
+.gain{color:var(--gold);font-weight:900;font-size:20px}
+.speaking{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media (max-width:640px){.choices,.pollOpts,.rolegrid{grid-template-columns:1fr}.word{font-size:32px}.qtext{font-size:18px}.avgrid{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" onclick="backHome()">🎟️ Quiz Show</div>
+    <div class="pill" id="hd-role" hidden></div>
+    <div class="pill" id="hd-code" hidden>SALLE <b>—</b></div>
+    <div class="spacer"></div>
+    <div class="pill" id="hd-count" hidden>👥 0</div>
+  </header>
+  <div class="note" id="note"></div>
+  <div class="players" id="players"></div>
+  <div class="card stage" id="stage"></div>
+</div>
+<div class="hostbar" id="hostbar" hidden><div class="inner" id="hostbtns"></div></div>
+<div class="toasts" id="toasts"></div>
+<script>
+'use strict';
+/* ===== Données réelles extraites du projet (5 thèmes) ===== */
+const DATA = [{"id":"boulangerie","name":"La Boulangerie en anglais","emoji":"🥖","accent":"#f5b73d","tagline":"Pain, viennoiseries et fournil : le vocabulaire du boulanger","qcm":[{"question":"What makes the bread rise?","choices":["Yeast","Salt","Butter","Sugar"],"answer":0,"explain":"La levure (yeast) fait lever le pain."},{"question":"How do you say « la farine »?","choices":["Wheat","Flour","Dough","Bran"],"answer":1,"explain":"wheat = le blé, flour = la farine."},{"question":"The outside of the bread is called…","choices":["the crumb","the dough","the crust","the seed"],"answer":2,"explain":"La croûte = the crust, la mie = the crumb."},{"question":"A very long thin French bread is…","choices":["a bun","a baguette","a bagel","a pretzel"],"answer":1},{"question":"« Pétrir la pâte » means…","choices":["to bake the dough","to knead the dough","to slice the dough","to toast the dough"],"answer":1,"explain":"to knead = pétrir (le K est muet !)."},{"question":"A round flat bread with a hole in the middle is…","choices":["a brioche","a roll","a bagel","a loaf"],"answer":2},{"question":"Where does the bread bake?","choices":["In the fridge","In the oven","On the hob","In the freezer"],"answer":1},{"question":"A small round bread for a hamburger is…","choices":["a bun","a baguette","a crouton","a crust"],"answer":0},{"question":"Sourdough bread is made with…","choices":["a natural starter","banana","only sugar","no flour"],"answer":0,"explain":"Le levain = a (natural) starter."},{"question":"How do you say « la mie » (the soft inside)?","choices":["the crust","the crumb","the toast","the skin"],"answer":1},{"question":"What does the baker wear to protect his clothes?","choices":["A scarf","A helmet","An apron","A glove"],"answer":2,"explain":"Le tablier = an apron."},{"question":"Croissants and pains au chocolat are…","choices":["pastries","sandwiches","soups","salads"],"answer":0,"explain":"Une viennoiserie = a pastry."},{"question":"The person who makes bread is…","choices":["a butcher","a barber","a brewer","a baker"],"answer":3},{"question":"The outer layer of the wheat grain, rich in fibre, is…","choices":["the bran","the germ","the crumb","the crust"],"answer":0,"explain":"Le son = the bran ; le germe = the germ."},{"question":"Rye bread is made with…","choices":["wheat flour","rye flour","rice flour","corn flour"],"answer":1,"explain":"Le seigle = rye ; pain de seigle = rye bread."},{"question":"« Un pain de campagne » is…","choices":["a country loaf","a city loaf","a sandwich loaf","a sweet loaf"],"answer":0},{"question":"Before baking, the baker cuts lines into the loaf. This is called…","choices":["shaping","scoring","slicing","spreading"],"answer":1,"explain":"Scorer / inciser la pâte = to score."},{"question":"A heavy pot used to bake round crusty loaves is…","choices":["a Dutch oven","a French window","a Spanish pan","a Turkish towel"],"answer":0,"explain":"Une cocotte en fonte = a Dutch oven."},{"question":"How do you say « le tamis »?","choices":["the sieve","the shelf","the shovel","the sponge"],"answer":0,"explain":"Tamiser = to sift, avec un tamis = a sieve."},{"question":"The basket used to prove shaped loaves is…","choices":["a banneton","a banana","a banner","a bonbon"],"answer":0,"explain":"Le banneton = a banneton (proving basket)."},{"question":"A bread with olives inside is…","choices":["an olive bread","an oily bread","an onion bread","an oak bread"],"answer":0},{"question":"Small pieces of bread that fall on the table are…","choices":["crumbs","crusts","crops","crowns"],"answer":0,"explain":"Les miettes = crumbs."},{"question":"Tiny bits of bread used to coat chicken are…","choices":["breadcrumbs","breadsticks","breadbins","breadwinners"],"answer":0,"explain":"La chapelure = breadcrumbs (les gressins = breadsticks)."},{"question":"« Griller une tranche de pain » means…","choices":["to toast a slice","to taste a slice","to toss a slice","to trace a slice"],"answer":0},{"question":"The baker weighs ingredients on…","choices":["a scale","a ladder","a shelf","a screen"],"answer":0,"explain":"La balance = the scale (scales)."},{"question":"How do you say « le petit-déjeuner »?","choices":["breakfast","brunch","lunch","dinner"],"answer":0},{"question":"« Le poolish » in a bakery is…","choices":["a liquid pre-ferment","a Polish dance","a polishing brush","a type of salt"],"answer":0,"explain":"Le poolish = un levain liquide, très utilisé pour les baguettes."},{"question":"Steam in the oven makes the crust…","choices":["shiny and thin","soft and thick","dark and sweet","wet and heavy"],"answer":0,"explain":"La vapeur donne une croûte fine, brillante et croustillante."},{"question":"The razor blade used to score loaves is…","choices":["a lame","a lamb","a lime","a lima"],"answer":0,"explain":"La lame de scarification = the lame (attention à la prononciation !)."},{"question":"Small seeds often found on burger buns are…","choices":["sesame seeds","sesame beans","sunflower rice","wheat dots"],"answer":0,"explain":"Les graines de sésame = sesame seeds."},{"question":"Wholemeal flour keeps the bran and the…","choices":["germ","gem","genie","juice"],"answer":0,"explain":"Le son = the bran, le germe = the germ."},{"question":"A small shell-shaped cake is…","choices":["a madeleine","a macaron","a muffin","a marzipan"],"answer":0,"explain":"La madeleine = a madeleine, en forme de coquillage !"},{"question":"How do you say « le four à soles »?","choices":["a deck oven","a deck chair","a roof oven","a floor oven"],"answer":0,"explain":"Le four à soles = a deck oven."},{"question":"In southwest France, a pain au chocolat is also called…","choices":["a chocolatine","a chocolate bread","a chocolate roll","a choco-bun"],"answer":0,"explain":"En Occitanie, on dit « chocolatine » — débat national !"},{"question":"A perfectly baked crust is…","choices":["shiny black","bright yellow","pure white","golden brown"],"answer":3},{"question":"In 2022, UNESCO added ___ to its heritage list.","choices":["the hamburger","the croissant","the pizza","the French baguette"],"answer":3,"explain":"Vrai ! Le savoir-faire de la baguette est inscrit au patrimoine immatériel depuis novembre 2022."},{"question":"A loaf covered with seeds is…","choices":["a weeded loaf","a seated loaf","a needed loaf","a seeded loaf"],"answer":3,"explain":"Pain aux graines = a seeded loaf."},{"question":"Kneading develops the…","choices":["glycerine","gelatin","glucose","gluten"],"answer":3,"explain":"Le pétrissage développe le réseau de gluten."},{"question":"« Un pain de mie » is…","choices":["a stone loaf","a honey loaf","a corn loaf","a sandwich loaf"],"answer":3},{"question":"Freshly baked bread cools on…","choices":["a garden fence","a window sill","an ironing board","a wire rack"],"answer":3,"explain":"La grille de refroidissement = the wire rack."},{"question":"Bagels are ___ before being baked.","choices":["frozen","fried","smoked","boiled"],"answer":3,"explain":"On plonge les bagels dans l'eau bouillante : they are boiled."},{"question":"Pretzels get their dark, shiny crust from…","choices":["an oil bath","a chocolate bath","a milk bath","a baking-soda bath"],"answer":3,"explain":"Un trempage alcalin (bicarbonate) avant cuisson."},{"question":"A sourdough starter must be ___ every day.","choices":["sung to","walked","washed","fed"],"answer":3,"explain":"On « nourrit » le levain : to feed the starter."},{"question":"Bread that is not fresh anymore is…","choices":["style","steal","still","stale"],"answer":3,"explain":"Rassis = stale. (Et « steal », c’est la carte Vol !)"},{"question":"What is « un croissant » in English?","choices":["a bagel","a crouton","a pretzel","a croissant"],"answer":3},{"question":"A viennoiserie made with croissant dough and chocolate bars is…","choices":["a bun","a pain de mie","a baguette","a pain au chocolat"],"answer":3,"explain":"En anglais on dit aussi « a chocolate croissant »."},{"question":"Each oven load of bread is called…","choices":["a pack","a bowl","a shelf","a batch"],"answer":3,"explain":"Une fournée = a batch."},{"question":"« Le pain perdu », made from stale bread dipped in egg, is…","choices":["soda bread","gingerbread","banana bread","French toast"],"answer":3},{"question":"The long paddle used to load loaves into the oven is…","choices":["a scale","a sieve","a whisk","an oven peel"],"answer":3,"explain":"La pelle à enfourner = the (oven) peel."},{"question":"Wholemeal bread is healthy because it is rich in…","choices":["water","sugar","starch","fibre"],"answer":3},{"question":"White flour keeps only the middle of the grain, called the…","choices":["husk","germ","bran","endosperm"],"answer":3,"explain":"La farine blanche ne garde que l'amandon : the endosperm."},{"question":"The first rise of the dough, still in one piece, is called…","choices":["baking","scoring","shaping","bulk fermentation"],"answer":3,"explain":"Le pointage = bulk fermentation."},{"question":"After shaping, the dough rises one last time: the…","choices":["cooling","kneading","sifting","final proofing"],"answer":3,"explain":"L'apprêt = the final proof(ing)."},{"question":"A dough made with a lot of water is called…","choices":["stiff","low-fat","dry","high-hydration"],"answer":3,"explain":"Une pâte très hydratée = a high-hydration dough (comme la ciabatta)."},{"question":"Ciabatta comes from…","choices":["Poland","Germany","Spain","Italy"],"answer":3},{"question":"You often put olive oil and rosemary on…","choices":["bagels","brioche","focaccia","pretzels"],"answer":2},{"question":"Pita bread puffs up in the oven thanks to…","choices":["butter","sugar","steam","eggs"],"answer":2,"explain":"La vapeur (steam) gonfle le pain pita."},{"question":"The thin bread used to wrap tacos is…","choices":["a bagel","a pita","a tortilla","a bun"],"answer":2},{"question":"Banana bread is a ___ — it rises with baking powder.","choices":["rye bread","sourdough","quick bread","baguette"],"answer":2,"explain":"Un « quick bread » lève avec la levure chimique, pas avec du levain."},{"question":"Irish soda bread is leavened with baking soda and…","choices":["olive oil","cream","buttermilk","honey"],"answer":2,"explain":"Le babeurre = buttermilk."},{"question":"Brioche is so rich because of butter and…","choices":["olives","water","eggs","rye"],"answer":2},{"question":"Bagels are often eaten with…","choices":["mayonnaise","mustard","cream cheese","vinegar"],"answer":2,"explain":"Le fromage à tartiner = cream cheese."},{"question":"Pretzels originally come from…","choices":["Portugal","France","Germany","Denmark"],"answer":2},{"question":"Japanese milk bread uses a cooked flour paste called…","choices":["levain","poolish","tangzhong","crumb"],"answer":2,"explain":"Le tangzhong : une pâte de farine cuite qui garde le pain moelleux."},{"question":"Bakers check the temperature of the dough with…","choices":["a sieve","a scale","a thermometer","a lame"],"answer":2},{"question":"The best water temperature for fresh yeast is…","choices":["ice-cold","boiling","lukewarm","frozen"],"answer":2,"explain":"Lukewarm = tiède."},{"question":"If the water is too hot, the yeast…","choices":["turns brown","rises faster","dies","multiplies"],"answer":2},{"question":"Salt ___ the fermentation.","choices":["stops","doubles","slows down","sweetens"],"answer":2,"explain":"Le sel ralentit la fermentation : il régule le levage."},{"question":"The windowpane test shows that the dough is…","choices":["stale","overbaked","well-kneaded","unsalted"],"answer":2,"explain":"Le test de la fenêtre : si la pâte s'étire sans se déchirer, le pétrissage est bon."},{"question":"If you leave the dough too long in the prover, it becomes…","choices":["stale","underproofed","overproofed","frozen"],"answer":2,"explain":"Surfermenté = overproofed ; sous-fermenté = underproofed."},{"question":"An overproofed loaf…","choices":["turns green","doubles again","collapses in the oven","bakes faster"],"answer":2},{"question":"A rustic round French loaf is called…","choices":["a baton","a ficelle","a boule","a bun"],"answer":2,"explain":"Une boule = a boule (round loaf)."},{"question":"The baker cuts the dough into equal pieces with…","choices":["a brush","a sieve","a dough divider","a rack"],"answer":2,"explain":"La diviseuse = the dough divider."},{"question":"The bakery section for sweet breakfast treats is called…","choices":["charcuterie","boucherie","viennoiserie","deli"],"answer":2},{"question":"The croissant was inspired by an Austrian pastry: the…","choices":["strudel","kipferl","sacher","knödel"],"answer":1,"explain":"Le kipferl viennois a inspiré le croissant français."},{"question":"Hot cross buns are traditionally eaten at…","choices":["Christmas","Easter","Halloween","Bastille Day"],"answer":1},{"question":"« Le pain d'épices » is sweetened with honey and flavoured with…","choices":["garlic","spices","olives","cheese"],"answer":1},{"question":"Gingerbread houses are popular at…","choices":["Easter","Christmas","Valentine's Day","summer fairs"],"answer":1},{"question":"A traditional baguette weighs about…","choices":["100 g","250 g","500 g","1 kg"],"answer":1},{"question":"The thin stick version of the baguette is called…","choices":["a boule","a ficelle","a bun","a rusk"],"answer":1,"explain":"La ficelle : une baguette fine (le mot est passé en anglais)."},{"question":"Scoring the loaf lets it…","choices":["cool faster","expand evenly","stay fresh","brown from inside"],"answer":1,"explain":"Les grignes guident le développement du pain à la cuisson."},{"question":"Properly baked bread sounds ___ when you tap the bottom.","choices":["silent","hollow","sticky","wet"],"answer":1,"explain":"Creuse = hollow."},{"question":"A bread with a very dense crumb was probably…","choices":["overproofed","underproofed","burnt","stale"],"answer":1},{"question":"Frozen dough must ___ before it goes in the oven.","choices":["boil","thaw","fry","soak"],"answer":1,"explain":"Décongeler = to thaw (aussi to defrost)."},{"question":"A loaf sold half-baked, to finish at home, is…","choices":["stale bread","part-baked bread","sourdough","wholemeal bread"],"answer":1,"explain":"Il suffit de le rebadger : bake it again."},{"question":"Sourdough keeps longer thanks to its…","choices":["added sugar","natural acidity","thick crust","vacuum packing"],"answer":1},{"question":"A sourdough starter is a mix of flour and…","choices":["milk","water","oil","eggs"],"answer":1},{"question":"Wild yeast comes mainly from…","choices":["a packet of sugar","the flour and the air","the oven","tap water only"],"answer":1},{"question":"The pleasant sour taste of sourdough comes from…","choices":["lemon juice","lactic acid bacteria","vinegar added at the end","old salt"],"answer":1,"explain":"Les bactéries lactiques = lactic acid bacteria."},{"question":"Square sandwich bread is baked in a closed pan called…","choices":["a Dutch oven","a Pullman pan","a banneton","a sheet pan"],"answer":1,"explain":"Le moule cubique à couvercle = a Pullman pan."}],"words":[{"word":"sourdough","ipa":"/ˈsaʊərdəʊ/","hint":"« SOW-doh » : le pain au levain"},{"word":"knead","ipa":"/niːd/","hint":"Le K est muet : « need » = pétrir"},{"word":"yeast","ipa":"/jiːst/","hint":"« yiste » : la levure"},{"word":"dough","ipa":"/dəʊ/","hint":"« DOH » : la pâte"},{"word":"crust","ipa":"/krʌst/","hint":"« krast » : la croûte"},{"word":"flour","ipa":"/ˈflaʊər/","hint":"Comme « flower » : la farine"},{"word":"oven","ipa":"/ˈʌvn/","hint":"« UH-ven » : le four"},{"word":"apron","ipa":"/ˈeɪprən/","hint":"« AY-pron » : le tablier"},{"word":"bagel","ipa":"/ˈbeɪɡl/","hint":"« BAY-gle »"},{"word":"pretzel","ipa":"/ˈpretsl/","hint":"« BRETS-le »"},{"word":"wheat","ipa":"/wiːt/","hint":"« ouite » : le blé"},{"word":"baguette","ipa":"/bəˈɡet/","hint":"« ba-GET » : le G est dur"},{"word":"brioche","ipa":"/briˈoʊʃ/","hint":"« bri-OSH » : le CH anglais"},{"word":"loaf","ipa":"/ləʊf/","hint":"« LOUF » : une miche"},{"word":"slice","ipa":"/slaɪs/","hint":"« SLEÏSS » : une tranche"},{"word":"crumbs","ipa":"/krʌmz/","hint":"« kramz » : les miettes"},{"word":"toast","ipa":"/təʊst/","hint":"« TOUST » : le pain grillé"},{"word":"bakery","ipa":"/ˈbeɪkəri/","hint":"« BÈY-keu-ri » : la boulangerie"},{"word":"rye","ipa":"/raɪ/","hint":"« raï » : le seigle"},{"word":"bran","ipa":"/bræn/","hint":"« branne » : le son (du blé)"},{"word":"germ","ipa":"/dʒɜːm/","hint":"« djeurm » : le germe"},{"word":"starter","ipa":"/ˈstɑːtə/","hint":"« STA-teur » : le levain"},{"word":"gluten","ipa":"/ˈɡluːtən/","hint":"« GLOU-ten »"},{"word":"wholemeal","ipa":"/ˈhəʊlmiːl/","hint":"« HÔL-mil » : complet"},{"word":"honey","ipa":"/ˈhʌni/","hint":"« HANN-i » : le miel"},{"word":"gingerbread","ipa":"/ˈdʒɪndʒəbred/","hint":"« DJIN-djeu-bred » : le pain d’épices"},{"word":"crouton","ipa":"/ˈkruːtɒn/","hint":"« KROU-ton »"},{"word":"sieve","ipa":"/sɪv/","hint":"« siv » : le tamis"},{"word":"tray","ipa":"/treɪ/","hint":"« trèy » : la plaque"},{"word":"rack","ipa":"/ræk/","hint":"« rakk » : la grille"},{"word":"smooth","ipa":"/smuːð/","hint":"« smoude » avec un TH doux : lisse"},{"word":"sticky","ipa":"/ˈstɪki/","hint":"« STI-ki » : collant"},{"word":"crunchy","ipa":"/ˈkrʌntʃi/","hint":"« KRAN-tchi » : croquant"},{"word":"seeded","ipa":"/ˈsiːdɪd/","hint":"« SI-did » : aux graines"},{"word":"baker","ipa":"/ˈbeɪkər/","hint":"« BÈ-keur » : le boulanger"},{"word":"bake","ipa":"/beɪk/","hint":"« bèïk » : cuire au four"},{"word":"bun","ipa":"/bʌn/","hint":"« banne » court : le petit pain rond"},{"word":"roll","ipa":"/rəʊl/","hint":"« rôl » : le petit pain / rouler"},{"word":"batch","ipa":"/bætʃ/","hint":"« batch » : une fournée"},{"word":"shaping","ipa":"/ˈʃeɪpɪŋ/","hint":"« SHAY-ping » : façonner les pâtons"},{"word":"stale","ipa":"/steɪl/","hint":"« stèïl » : rassis"},{"word":"crusty","ipa":"/ˈkrʌsti/","hint":"« KRASTI » : bien croustillant"},{"word":"preheat","ipa":"/ˌpriːˈhiːt/","hint":"« pri-HIT » : préchauffer le four"},{"word":"scoring","ipa":"/ˈskɔːrɪŋ/","hint":"« SKO-ring » : scarifier, les grignes"},{"word":"lame","ipa":"/lɑːm/","hint":"« LAM » (mot français adopté) : la lame à grigner"},{"word":"banneton","ipa":"/ˈbænətɒn/","hint":"« BA-neu-ton » : le panier à pousse"},{"word":"poolish","ipa":"/puːˈliːʃ/","hint":"« pou-LICH » : le levain-levure liquide"},{"word":"multigrain","ipa":"/ˈmʌltɪɡreɪn/","hint":"« MÔL-ti-grèïne » : multicéréales"},{"word":"ciabatta","ipa":"/tʃəˈbɑːtə/","hint":"« tcha-BA-ta » : la chaussonne italienne"},{"word":"focaccia","ipa":"/fəˈkætʃə/","hint":"« fo-KA-tcha » : le pain plat italien à l'huile d'olive"},{"word":"pita","ipa":"/ˈpiːtə/","hint":"« PI-ta » : le pain grec qui gonfle"},{"word":"breadcrumbs","ipa":"/ˈbredkrʌmz/","hint":"« BRÈD-kramez » : la chapelure"},{"word":"oven glove","ipa":"/ˈʌvən ɡlʌv/","hint":"« OV-neun GLOVE » : le gant de four"},{"word":"oven peel","ipa":"/ˈʌvən piːl/","hint":"« OV-neun PILE » : la pelle à enfourner"},{"word":"tangzhong","ipa":"/ˈtæŋʒɒŋ/","hint":"« TANG-djiong » : la pâte cuite du pain japonais"},{"word":"boule","ipa":"/buːl/","hint":"« Boul » : la boule de pain (mot français !)"},{"word":"buttermilk","ipa":"/ˈbʌtəmɪlk/","hint":"« BA-teur-milk » : le babeurre"},{"word":"quick bread","ipa":"/kwɪk bred/","hint":"« KWIK BRÈD » : pain à la levure chimique"},{"word":"dough divider","ipa":"/dəʊ dɪˈvaɪdər/","hint":"« DOH di-VAI-deur » : la diviseuse"},{"word":"lukewarm","ipa":"/ˌluːkˈwɔːm/","hint":"« louk-WORM » : tiède"}],"rapids":[{"prompt":"Le blé","answer":"wheat"},{"prompt":"Le levain","answer":"sourdough","alts":["starter","sourdough starter"]},{"prompt":"Une miche de pain","answer":"a loaf (of bread)","alts":["a loaf","loaf"]},{"prompt":"La farine","answer":"flour"},{"prompt":"Pétrir","answer":"to knead","alts":["knead"]},{"prompt":"La croûte","answer":"the crust","alts":["crust"]},{"prompt":"Une viennoiserie","answer":"a pastry","alts":["pastry"]},{"prompt":"Le tablier","answer":"an apron","alts":["apron"]},{"prompt":"La boulangerie (le magasin)","answer":"the bakery","alts":["bakery"]},{"prompt":"Le grille-pain","answer":"the toaster","alts":["toaster"]},{"prompt":"Le pain de seigle","answer":"rye bread"},{"prompt":"Le pain de campagne","answer":"a country loaf","alts":["country loaf","country bread"]},{"prompt":"La chapelure","answer":"breadcrumbs"},{"prompt":"Les miettes","answer":"crumbs"},{"prompt":"Le tamis","answer":"the sieve","alts":["sieve"]},{"prompt":"La grille de refroidissement","answer":"the cooling rack","alts":["cooling rack","wire rack"]},{"prompt":"La farine de seigle","answer":"rye flour"},{"prompt":"Les graines de sésame","answer":"sesame seeds"},{"prompt":"Les graines de pavot","answer":"poppy seeds"},{"prompt":"La levure fraîche","answer":"fresh yeast"},{"prompt":"La levure sèche","answer":"dry yeast"},{"prompt":"Façonner (le pain)","answer":"to shape","alts":["shape"]},{"prompt":"Inciser / scorer la pâte","answer":"to score"},{"prompt":"La vapeur","answer":"steam"},{"prompt":"La plaque de cuisson","answer":"the baking sheet","alts":["baking sheet","baking tray"]},{"prompt":"Le papier cuisson","answer":"baking paper","alts":["parchment paper"]},{"prompt":"Le banneton","answer":"the proving basket","alts":["banneton","proving basket"]},{"prompt":"La corne (de boulanger)","answer":"the dough scraper","alts":["dough scraper","scraper"]},{"prompt":"La balance","answer":"the scales","alts":["the scale","scale","scales"]},{"prompt":"Le bol","answer":"the bowl","alts":["bowl"]},{"prompt":"Le saladier","answer":"the mixing bowl","alts":["mixing bowl"]},{"prompt":"Le beurre doux","answer":"unsalted butter"},{"prompt":"Le beurre salé","answer":"salted butter"},{"prompt":"La confiture","answer":"jam"},{"prompt":"Le miel","answer":"honey"},{"prompt":"Les œufs","answer":"eggs"},{"prompt":"Le lait","answer":"milk"},{"prompt":"L’huile d’olive","answer":"olive oil"},{"prompt":"Les noix","answer":"walnuts"},{"prompt":"Les raisins secs","answer":"raisins"},{"prompt":"Le pain aux noix","answer":"walnut bread"},{"prompt":"Le pain complet","answer":"wholemeal bread"},{"prompt":"Le pain blanc","answer":"white bread"},{"prompt":"Le pain grillé","answer":"toast"},{"prompt":"La biscotte","answer":"a rusk","alts":["rusk"]},{"prompt":"Le croûton","answer":"a crouton","alts":["crouton"]},{"prompt":"La mie","answer":"the crumb","alts":["crumb"]},{"prompt":"Le petit-déjeuner","answer":"breakfast"},{"prompt":"Le déjeuner","answer":"lunch"},{"prompt":"La fournée","answer":"a batch","alts":["batch","the batch"]},{"prompt":"Tamiser","answer":"to sift"},{"prompt":"La farine tamisée","answer":"sifted flour"},{"prompt":"La boule (de pain)","answer":"a round loaf","alts":["round loaf","boule"]},{"prompt":"La ficelle","answer":"a thin baguette","alts":["thin baguette","ficelle"]},{"prompt":"Le pain aux céréales","answer":"multigrain bread","alts":["multigrain","seeded bread"]},{"prompt":"Le pain aux olives","answer":"olive bread"},{"prompt":"La pâte à pain","answer":"bread dough"},{"prompt":"Le couteau à pain (cranté)","answer":"a bread knife","alts":["bread knife"]},{"prompt":"La pousse de la pâte","answer":"the rise","alts":["rising","proving"]},{"prompt":"Le pain rassis","answer":"stale bread","alts":["stale"]},{"prompt":"Le croissant","answer":"a croissant"},{"prompt":"La brioche","answer":"brioche"},{"prompt":"Le pain au chocolat","answer":"a pain au chocolat","alts":["a chocolate croissant"]},{"prompt":"Le four","answer":"the oven"},{"prompt":"La cuisson","answer":"baking","alts":["the bake"]},{"prompt":"Préchauffer le four","answer":"to preheat the oven"},{"prompt":"Le pain perdu","answer":"French toast"},{"prompt":"Le pain d'épices","answer":"gingerbread"},{"prompt":"La pelle à enfourner","answer":"the oven peel","alts":["the peel"]},{"prompt":"Le pain précuit","answer":"part-baked bread","alts":["part-baked"]},{"prompt":"Le pain surgelé","answer":"frozen bread"},{"prompt":"Décongeler","answer":"to thaw","alts":["to defrost"]},{"prompt":"La pâte fermentée","answer":"old dough"},{"prompt":"Le levain liquide","answer":"a liquid starter"},{"prompt":"Le pain au levain","answer":"sourdough bread","alts":["sourdough"]},{"prompt":"La baguette tradition","answer":"a tradition baguette","alts":["a baguette tradition"]},{"prompt":"La farine complète","answer":"wholemeal flour"},{"prompt":"La farine blanche","answer":"white flour"},{"prompt":"La farine à pain","answer":"bread flour"},{"prompt":"La levure chimique","answer":"baking powder"},{"prompt":"Le bicarbonate","answer":"baking soda"},{"prompt":"L'eau tiède","answer":"lukewarm water"},{"prompt":"Le thermomètre","answer":"the thermometer"},{"prompt":"La fermentation en masse","answer":"bulk fermentation"},{"prompt":"L'apprêt (la dernière pousse)","answer":"final proofing","alts":["the final proof"]},{"prompt":"La pâte très hydratée","answer":"high-hydration dough"},{"prompt":"Le test de la fenêtre","answer":"the windowpane test"},{"prompt":"La pâte surfermentée","answer":"an overproofed dough","alts":["overproofed dough"]},{"prompt":"La pâte sous-fermentée","answer":"an underproofed dough","alts":["underproofed dough"]},{"prompt":"Les graines de lin","answer":"flaxseeds","alts":["flax seeds"]},{"prompt":"Les graines de tournesol","answer":"sunflower seeds"},{"prompt":"Le pain aux figues","answer":"fig bread"},{"prompt":"Le pain aux bananes","answer":"banana bread"},{"prompt":"Le pain irlandais au soda","answer":"Irish soda bread","alts":["soda bread"]},{"prompt":"Le pain ciabatta","answer":"ciabatta"},{"prompt":"La focaccia","answer":"focaccia"},{"prompt":"Le pain pita","answer":"pita bread","alts":["pita"]},{"prompt":"La tortilla","answer":"a tortilla"},{"prompt":"Le moule Pullman (à couvercle)","answer":"a Pullman pan"},{"prompt":"Les bactéries lactiques","answer":"lactic acid bacteria"}],"polls":[{"question":"Sondage surprise : baguette ou pain de campagne ?","options":["La baguette","Le pain de campagne"]},{"question":"Sondage surprise : ton croissant doit être…","options":["Pur beurre","Ordinaire"]},{"question":"Sondage surprise : le meilleur pain du monde ?","options":["Le pain frais du jour","Le pain grillé"]},{"question":"Sondage surprise : le meilleur pain pour un burger ?","options":["Le bun brioché","Le pain complet"]},{"question":"Sondage surprise : la meilleure levée ?","options":["Au levain","À la levure"]},{"question":"Sondage surprise : la croûte, on en fait quoi ?","options":["Je la mange !","Je la laisse"]},{"question":"Sondage surprise : la mie parfaite est…","options":["Alvéolée","Serrée"]},{"question":"Sondage surprise : le meilleur pain ?","options":["De la boulangerie","Fait maison"]},{"question":"Sondage surprise : la star du petit-déjeuner ?","options":["Le pain au chocolat","Le croissant"]},{"question":"Sondage surprise : ta baguette idéale est…","options":["Bien cuite","Peu cuite"]},{"question":"Sondage surprise : sur la tartine du matin ?","options":["Du beurre","De la confiture"]},{"question":"Sondage surprise : sur le bun du burger ?","options":["Des graines de sésame","Des graines de pavot"]}]},{"id":"patisserie","name":"La Pâtisserie en anglais","emoji":"🧁","accent":"#f2789f","tagline":"Gâteaux, crèmes et glaçages : le vocabulaire du pâtissier","qcm":[{"question":"What do you use to beat eggs and cream?","choices":["A hammer","A whisk","A rake","A pen"],"answer":1,"explain":"Le fouet = a whisk."},{"question":"How do you say « le glaçage »?","choices":["The icing","The oven","The dough","The crust"],"answer":0,"explain":"On dit aussi the frosting."},{"question":"A small individual cake topped with frosting is…","choices":["a pancake","a cupcake","a lasagna","a baguette"],"answer":1},{"question":"Meringue is made with egg whites and…","choices":["butter","salt","sugar","cheese"],"answer":2},{"question":"How do you say « la crème pâtissière »?","choices":["Mustard","Ketchup","Jam","Custard"],"answer":3},{"question":"Tiny colorful sugar decorations are…","choices":["sprinkles","crumbs","seeds","chips"],"answer":0,"explain":"Les vermicelles = sprinkles."},{"question":"« Étaler la pâte » means…","choices":["to throw the dough","to roll out the dough","to knit the dough","to drink the dough"],"answer":1},{"question":"You bake cookies on a…","choices":["baking shoe","baking hat","baking tray","baking boat"],"answer":2,"explain":"La plaque du four = a baking tray (or sheet)."},{"question":"What makes a cake rise?","choices":["Baking powder","Cold water","Ice cream","Salt only"],"answer":0,"explain":"La levure chimique = baking powder."},{"question":"How do you say « la pâte feuilletée »?","choices":["Tough pastry","Rough pastry","Stuff pastry","Puff pastry"],"answer":3},{"question":"« La chantilly » is…","choices":["whipped butter","whipped cream","whipped cheese","whipped bread"],"answer":1},{"question":"A fruit dessert baked in a pastry crust is…","choices":["a stew","a pie","a soup","a salad"],"answer":1,"explain":"Une tarte = a pie."},{"question":"« Un moule à gâteau » is…","choices":["a cake bin","a cake pin","a cake tin","a cake fin"],"answer":2},{"question":"Crème brûlée has a caramelized…","choices":["bread top","sugar top","meat top","fish top"],"answer":1},{"question":"The person who makes desserts is…","choices":["a butcher","a gardener","a lifeguard","a pastry chef"],"answer":3,"explain":"Le pâtissier = a pastry chef."},{"question":"Smooth chocolate cream used to fill cakes is…","choices":["ganache","gelatin","gingerbread","granola"],"answer":0,"explain":"La ganache = ganache (même mot !)."},{"question":"How do you say « la poche à douille »?","choices":["a piping bag","a plastic bag","a paper bag","a punch bag"],"answer":0},{"question":"The metal tip you put on a piping bag is…","choices":["a nozzle","a nose","a needle","a nuzzle"],"answer":0,"explain":"La douille = a nozzle."},{"question":"A French almond sandwich cookie is…","choices":["a macaron","a macaroon","a mattress","a mascara"],"answer":0,"explain":"Le macaron = macaron ; attention, macaroon = la congolaise à la noix de coco !"},{"question":"An oblong pastry filled with cream is…","choices":["an éclair","a lighter","a flashlight","a thunderbolt"],"answer":0,"explain":"Un éclair = an éclair — « éclair » signifie aussi « flash » en anglais !"},{"question":"Very fine sugar used for dusting is…","choices":["icing sugar","rock sugar","sugar cubes","brown sugar"],"answer":0,"explain":"Le sucre glace = icing sugar (ou powdered sugar)."},{"question":"A dense chocolate square dessert is…","choices":["a brownie","a bride","a broker","a burger"],"answer":0},{"question":"A cheesecake is made mainly with…","choices":["cream cheese","cheddar cheese","blue cheese","goat cheese"],"answer":0,"explain":"Du cream cheese, comme le Philadelphia."},{"question":"A plain sponge cake is called…","choices":["a sponge cake","a sponge cloth","a soap cake","a sea cake"],"answer":0,"explain":"La génoise = a sponge cake."},{"question":"Vanilla extract comes from…","choices":["vanilla pods","vanilla roots","vanilla leaves","vanilla stones"],"answer":0,"explain":"Les gousses de vanille = vanilla pods."},{"question":"Powder made from roasted cacao beans is…","choices":["cocoa","coca","coconut","coffee"],"answer":0,"explain":"Le cacao (poudre) = cocoa."},{"question":"Dark chocolate is more ___ than milk chocolate.","choices":["bitter","sweet","salty","sour"],"answer":0},{"question":"Which cream is made with whipped butter and icing sugar?","choices":["buttercream","custard","ganache","meringue"],"answer":0,"explain":"La crème au beurre = buttercream : beurre pommade + sucre glace."},{"question":"You pour the batter into a tin, then…","choices":["bake it","shake it","break it","burry it"],"answer":0},{"question":"« Incorporer délicatement » means…","choices":["to fold in","to bolt in","to gold in","to hold in"],"answer":0},{"question":"Syrup is sugar cooked with…","choices":["water","milk","butter","salt"],"answer":0,"explain":"Le sirop = syrup."},{"question":"A thin flat cake you flip in the pan is…","choices":["a pancake","a carpet","a blanket","a pillow"],"answer":0},{"question":"Waffles are cooked in a…","choices":["waffle iron","waffle bin","waffle oven","waffle pan"],"answer":0,"explain":"Le gaufrier = a waffle iron."},{"question":"A doughnut has a ___ in the middle.","choices":["hole","whole","hell","hall"],"answer":0,"explain":"Un trou = a hole (homophone de « whole » !)."},{"question":"Very fine ground almonds are…","choices":["ground almonds","almond slices","almond milk","almond butter"],"answer":0,"explain":"La poudre d’amandes = ground almonds."},{"question":"A French dessert with layers of puff pastry and cream is…","choices":["a mile tart","a million cake","a milled pie","a mille-feuille"],"answer":3},{"question":"The flat pastry base of a tart is…","choices":["shortcake crust","shortbread cake","short pastry bread","shortcrust pastry"],"answer":3,"explain":"La pâte brisée = shortcrust pastry."},{"question":"A fruit cooked and mixed into a smooth cream is…","choices":["a fruit soup","a fruit powder","a fruit juice","a fruit purée"],"answer":3,"explain":"Le coulis / la purée de fruits = fruit purée."},{"question":"To pour chocolate slowly over a cake is…","choices":["to dribble","to dazzle","to drench","to drizzle"],"answer":3,"explain":"Napper en filet = to drizzle."},{"question":"A dessert that is not cooked anymore, just cold, is…","choices":["charred","chopped","chunked","chilled"],"answer":3,"explain":"Refroidi au frigo = chilled."},{"question":"Fruit slowly cooked with a little sugar becomes…","choices":["jelly","custard","ganache","compote"],"answer":3,"explain":"La compote = the compote (applesauce pour la pomme)."},{"question":"« Un biscuit sablé » is…","choices":["a shortcut","a shotgun","a shorthand","a shortbread"],"answer":3,"explain":"Le sablé = shortbread."},{"question":"A dessert eaten frozen is…","choices":["flavoring","flowing","floating","frozen"],"answer":3,"explain":"Gelé, congelé = frozen."},{"question":"A professional kitchen tool that mixes at high speed is…","choices":["a food protector","a food professor","a food projector","a food processor"],"answer":3,"explain":"Le robot de cuisine = a food processor."},{"question":"A light airy dessert made with fruit purée and whipped cream is…","choices":["a dough","a fudge","a crust","a mousse"],"answer":3},{"question":"A French dessert that rises high in the oven and falls quickly is…","choices":["a tart","a flan","a pie","a soufflé"],"answer":3,"explain":"Le soufflé : monté, puis retombé !"},{"question":"An open pastry base with fruit on top and no lid is…","choices":["a muffin","a pie","a brownie","a tart"],"answer":3},{"question":"A British dessert with fruit under a crumbly butter topping is…","choices":["a flan","a pie","a tart","a crumble"],"answer":3,"explain":"Le crumble : fruits + pâte sablée émiettée."},{"question":"A fruity ice made without any cream is…","choices":["a cheesecake","ice cream","a flan","a sorbet"],"answer":3,"explain":"Le sorbet : fruits + sucre, sans matière grasse."},{"question":"A big meringue nest with cream and fruit, from Oceania, is…","choices":["an éclair","a trifle","a flan","a pavlova"],"answer":3},{"question":"A breakfast cake baked in a mould, less sweet than a cupcake, is…","choices":["a fondant","a brownie","a macaron","a muffin"],"answer":3},{"question":"Fried Spanish dough sticks dusted with sugar are…","choices":["waffles","pretzels","bagels","churros"],"answer":3},{"question":"The praline-cream ring named after a cycling race is…","choices":["an éclair","a Saint-Honoré","a mille-feuille","a Paris-Brest"],"answer":3},{"question":"Small cream-filled choux pastries are called…","choices":["brownies","macarons","madeleines","profiteroles"],"answer":3},{"question":"A tall cone of choux balls glued with caramel is…","choices":["a king cake","a Paris-Brest","a croquembouche","a pavlova"],"answer":2,"explain":"La pièce montée des mariages : the croquembouche."},{"question":"Before adding eggs, choux pastry dough is first cooked in a…","choices":["freezer","waffle iron","saucepan","colander"],"answer":2,"explain":"La pâte est desséchée dans la casserole : the saucepan."},{"question":"The layered French cake with coffee and chocolate is…","choices":["a red velvet cake","a Black Forest cake","an Opéra cake","a carrot cake"],"answer":2},{"question":"The German cake with cherries and chocolate cream is…","choices":["a tiramisu","an Opéra cake","a Black Forest cake","a cheesecake"],"answer":2},{"question":"The Italian dessert with mascarpone, coffee and cocoa is…","choices":["a strudel","a cannoli","a tiramisu","a flan"],"answer":2},{"question":"The layered pastry with nuts and honey syrup, from the Middle East, is…","choices":["churros","tiramisu","baklava","shortbread"],"answer":2},{"question":"The Austrian flaky roll filled with spiced apple is…","choices":["apple compote","an apple pie","an apple strudel","apple crumble"],"answer":2},{"question":"The famous caramelized upside-down apple tart is…","choices":["a pie","a tarte au citron","a tarte Tatin","a clafoutis"],"answer":2,"explain":"Cuite à l'envers : les pommes caramélisées sur le dessus."},{"question":"A rustic cherry dessert where fruit sits in batter is…","choices":["a tart","a flan","a clafoutis","a trifle"],"answer":2},{"question":"The Normandy cake with puff pastry base, cream puffs and cream is…","choices":["a Paris-Brest","an Opéra cake","a Saint-Honoré","a pavlova"],"answer":2},{"question":"The almond cream used inside tarts and pithiviers is…","choices":["buttercream","marzipan","frangipane","ganache"],"answer":2,"explain":"Frangipane = crème d'amande ; la pâte d'amandes = marzipan."},{"question":"Almond paste used to cover and decorate cakes is…","choices":["fondant","frangipane","marzipan","meringue"],"answer":2},{"question":"Lemon ___ is a tangy spread made with lemon, eggs and sugar.","choices":["peel","zest","curd","crust"],"answer":2,"explain":"Le lemon curd : la crème de citron anglaise."},{"question":"The grated outer peel of a lemon, full of flavour, is…","choices":["the juice","the curd","the zest","the pulp"],"answer":2},{"question":"To melt chocolate gently over hot water, use a…","choices":["freezer","turntable","bain-marie","colander"],"answer":2,"explain":"Le bain-marie : the water bath (on dit « bain-marie » en anglais !)."},{"question":"Heating and cooling chocolate so it becomes shiny and crisp is…","choices":["docking","whipping","tempering","baking blind"],"answer":2,"explain":"Tempérer le chocolat = to temper (chocolate)."},{"question":"The rotating stand used to ice a cake evenly is…","choices":["a rack","a tray","a turntable","a sieve"],"answer":2},{"question":"Scones served with clotted cream and jam come from…","choices":["Japan","Brazil","Britain","Mexico"],"answer":2},{"question":"The classic British sponge filled with jam and cream is…","choices":["a Black Forest cake","a red velvet cake","a Victoria sponge","a brownie"],"answer":2},{"question":"A red cake with cream cheese frosting is…","choices":["a carrot cake","a red velvet cake","a Victoria sponge","an Opéra cake"],"answer":1},{"question":"A spiced cake with grated orange vegetables is…","choices":["a red velvet cake","a carrot cake","a gingerbread","a muffin"],"answer":1,"explain":"La carotte = the carrot."},{"question":"The three types of meringue are French, Italian and…","choices":["German","Swiss","Belgian","American"],"answer":1,"explain":"La meringue suisse : blancs chauffés avant de monter."},{"question":"A baked custard tart with caramel on top is…","choices":["a pie","a flan","a soufflé","a mousse"],"answer":1,"explain":"Le flan (crème caramel) : the crème caramel."},{"question":"A British dessert layered in a glass with fruit, sponge and custard is…","choices":["an Eton mess","a trifle","a tiramisu","a pavlova"],"answer":1},{"question":"Eton mess mixes crushed meringue, cream and…","choices":["chocolate","strawberries","caramel","coffee"],"answer":1},{"question":"Crêpes Suzette are flambéed with…","choices":["red wine","orange liqueur","whisky","vinegar"],"answer":1},{"question":"To keep custard smooth, cook it on ___ heat, stirring.","choices":["high","low","no","grilled"],"answer":1,"explain":"À feu doux = on low heat, sinon elle tourne."},{"question":"A tart base lined with baking paper and dried beans is baked…","choices":["twice","blind","frozen","open"],"answer":1,"explain":"Cuire à blanc = to bake blind."},{"question":"To pierce pastry all over with a fork before baking is…","choices":["to fold","to dock","to whip","to temper"],"answer":1,"explain":"Piquer la pâte = to dock (the pastry)."},{"question":"The sweet cream spread between two cake layers is…","choices":["the crust","the filling","the crumb","the batter"],"answer":1},{"question":"The creamy dessert churned while it freezes is…","choices":["sorbet","ice cream","jelly","fudge"],"answer":1},{"question":"The ingredient that makes a mousse set is…","choices":["yeast","gelatine","flour","salt"],"answer":1,"explain":"La gélatine = gelatine (ou agar-agar)."},{"question":"Chocolate was first used as a drink by the…","choices":["Romans","Aztecs","Vikings","French"],"answer":1},{"question":"White chocolate contains no…","choices":["sugar","cocoa solids","milk","butter"],"answer":1,"explain":"Il n'est fait que de beurre de cacao, sucre et lait : no cocoa solids."},{"question":"Chocolate burns easily, so melt it over…","choices":["high heat","low heat","direct flames","ice"],"answer":1},{"question":"The flexible tool used to scrape bowls and fold batter is…","choices":["a whisk","a spatula","a sieve","a nozzle"],"answer":1,"explain":"La maryse / spatule = the (silicone) spatula."}],"words":[{"word":"whisk","ipa":"/wɪsk/","hint":"« ouisk » : le fouet"},{"word":"icing","ipa":"/ˈaɪsɪŋ/","hint":"« AY-sing » : le glaçage"},{"word":"meringue","ipa":"/məˈræŋ/","hint":"« me-RANG »"},{"word":"custard","ipa":"/ˈkʌstərd/","hint":"« KASS-teurd » : la crème"},{"word":"sprinkles","ipa":"/ˈsprɪŋklz/","hint":"« SPRIN-kels » : les vermicelles"},{"word":"frosting","ipa":"/ˈfrɒstɪŋ/","hint":"« FROS-ting »"},{"word":"rolling pin","ipa":"/ˈrəʊlɪŋ pɪn/","hint":"Le rouleau à pâtisserie"},{"word":"baking tray","ipa":"/ˈbeɪkɪŋ treɪ/","hint":"La plaque du four"},{"word":"vanilla","ipa":"/vəˈnɪlə/","hint":"« va-NI-la »"},{"word":"fudge","ipa":"/fʌdʒ/","hint":"« faz » avec un G dur : la pâte de fruit"},{"word":"crumble","ipa":"/ˈkrʌmbl/","hint":"« KRAM-le »"},{"word":"dessert","ipa":"/dɪˈzɜːt/","hint":"« di-ZEURT », avec deux S comme « sucré » !"},{"word":"ganache","ipa":"/ɡəˈnɑːʃ/","hint":"« ga-NACH » : presque comme en français"},{"word":"macaron","ipa":"/ˌmækəˈruːn/","hint":"« mak-eu-ROUN » : le R final se prononce"},{"word":"éclair","ipa":"/eɪˈkleə/","hint":"« èy-KLÈ-re »"},{"word":"piping","ipa":"/ˈpaɪpɪŋ/","hint":"« PAÏ-pine » : la poche à douille"},{"word":"nozzle","ipa":"/ˈnɒzl/","hint":"« NO-zeul » : la douille"},{"word":"fondant","ipa":"/ˈfɒndənt/","hint":"« FON-dent »"},{"word":"syrup","ipa":"/ˈsɪrəp/","hint":"« SI-reup » : le sirop"},{"word":"caramel","ipa":"/ˈkærəməl/","hint":"« KARR-eu-mel »"},{"word":"cocoa","ipa":"/ˈkəʊkəʊ/","hint":"« KÔ-kô » : le cacao"},{"word":"chocolate","ipa":"/ˈtʃɒklət/","hint":"« TCHOK-leut » : le milieu disparaît !"},{"word":"sugar","ipa":"/ˈʃʊɡə/","hint":"« CHOU-geu » : le sucre"},{"word":"cream","ipa":"/kriːm/","hint":"« kriim » : la crème"},{"word":"batter","ipa":"/ˈbætə/","hint":"« BAT-teur » : la pâte liquide"},{"word":"bitter","ipa":"/ˈbɪtə/","hint":"« BI-teur » : amer"},{"word":"sweet","ipa":"/swiːt/","hint":"« souiite » : sucré"},{"word":"sour","ipa":"/ˈsaʊə/","hint":"« SAO-eur » : acide"},{"word":"fluffy","ipa":"/ˈflʌfi/","hint":"« FLA-fi » : moelleux, léger"},{"word":"chewy","ipa":"/ˈtʃuːi/","hint":"« TCHOU-i » : moelleux à mâcher"},{"word":"gooey","ipa":"/ˈɡuːi/","hint":"« GOU-i » : coulant, fondant"},{"word":"melted","ipa":"/ˈmeltɪd/","hint":"« MEL-tid » : fondu"},{"word":"delicious","ipa":"/dɪˈlɪʃəs/","hint":"« di-LI-chess » : délicieux"},{"word":"shortbread","ipa":"/ˈʃɔːtbred/","hint":"« CHORT-bred » : le sablé"},{"word":"cheesecake","ipa":"/ˈtʃiːzkeɪk/","hint":"« TCHIZ-kèyk »"},{"word":"mousse","ipa":"/muːs/","hint":"« mouss' » : comme en français"},{"word":"soufflé","ipa":"/ˈsuːfleɪ/","hint":"« SOU-flèï » : le gâteau qui monte"},{"word":"tart","ipa":"/tɑːrt/","hint":"« tart » : la tarte ouverte"},{"word":"pie","ipa":"/paɪ/","hint":"« paï » : la tarte couverte (à l'anglaise)"},{"word":"sorbet","ipa":"/ˈsɔːrbət/","hint":"« SOR-bet » : le dessert glacé sans crème"},{"word":"filling","ipa":"/ˈfɪlɪŋ/","hint":"« FIL-ing » : la garniture"},{"word":"muffin","ipa":"/ˈmʌfɪn/","hint":"« MOUF-in » : le petit gâteau du petit-déj"},{"word":"cupcake","ipa":"/ˈkʌpkeɪk/","hint":"« KAP-kèïk » : le gâteau en coupe"},{"word":"brownie","ipa":"/ˈbraʊni/","hint":"« BRAO-ni » : le carré au chocolat"},{"word":"doughnut","ipa":"/ˈdəʊnʌt/","hint":"« DOH-nat » : le beignet troué (US)"},{"word":"waffle","ipa":"/ˈwɒfl/","hint":"« WO-fl » : la gaufre"},{"word":"pancake","ipa":"/ˈpænkeɪk/","hint":"« PANN-kèïk » : le pancake épais"},{"word":"marzipan","ipa":"/ˈmɑːrzɪpæn/","hint":"« MAR-zi-pann » : la pâte d'amandes"},{"word":"frangipane","ipa":"/ˈfrændʒɪpeɪn/","hint":"« FRANDJ-i-pèïne » : la crème d'amande"},{"word":"choux pastry","ipa":"/ʃuː ˈpeɪstri/","hint":"« chou PEÏS-tri » : la pâte à choux"},{"word":"profiterole","ipa":"/prəˈfɪtərəʊl/","hint":"« pro-FI-teu-rol » : le chou à la crème"},{"word":"trifle","ipa":"/ˈtraɪfl/","hint":"« TRAÏ-fl » : le dessert anglais en coupe"},{"word":"strudel","ipa":"/ˈstruːdl/","hint":"« STRou-del » : le roulé autrichien"},{"word":"tiramisu","ipa":"/ˌtɪrəmɪˈsuː/","hint":"« ti-ra-mi-SOU » : l'Italien au café"},{"word":"baklava","ipa":"/ˈbɑːkləvə/","hint":"« BA-kla-va » : la pâtisserie aux noix et miel"},{"word":"cinnamon","ipa":"/ˈsɪnəmən/","hint":"« SI-neu-men » : la cannelle"},{"word":"curd","ipa":"/kɜːrd/","hint":"« keurd » : la crème de citron"},{"word":"zest","ipa":"/zest/","hint":"« zèst » : le zeste du citron"},{"word":"bain-marie","ipa":"/bæn məˈriː/","hint":"« ban-me-RI » : le bain-marie (mot français !)"},{"word":"tempering","ipa":"/ˈtempərɪŋ/","hint":"« TEM-peu-ring » : tempérer le chocolat"}],"rapids":[{"prompt":"Le fouet","answer":"the whisk","alts":["whisk","a whisk"]},{"prompt":"Le glaçage","answer":"the icing","alts":["icing","frosting","the frosting"]},{"prompt":"La chantilly","answer":"whipped cream"},{"prompt":"La pâte feuilletée","answer":"puff pastry"},{"prompt":"Les vermicelles colorés","answer":"sprinkles"},{"prompt":"Le moule (à gâteau)","answer":"the cake tin","alts":["cake tin","tin","mould","mold","cake pan"]},{"prompt":"Étaler la pâte","answer":"to roll out the dough","alts":["roll out the dough","roll out"]},{"prompt":"Le rouleau à pâtisserie","answer":"the rolling pin","alts":["rolling pin"]},{"prompt":"Le gâteau d’anniversaire","answer":"the birthday cake","alts":["birthday cake"]},{"prompt":"La pâtisserie (le magasin)","answer":"the pastry shop","alts":["pastry shop","cake shop"]},{"prompt":"La ganache","answer":"ganache"},{"prompt":"La poche à douille","answer":"the piping bag","alts":["piping bag"]},{"prompt":"La douille","answer":"the nozzle","alts":["nozzle"]},{"prompt":"Le macaron","answer":"a macaron","alts":["macaron"]},{"prompt":"L’éclair","answer":"an éclair","alts":["éclair","eclair"]},{"prompt":"Le sucre glace","answer":"icing sugar","alts":["powdered sugar"]},{"prompt":"Le sucre roux","answer":"brown sugar"},{"prompt":"L’extrait de vanille","answer":"vanilla extract"},{"prompt":"Le cacao en poudre","answer":"cocoa powder","alts":["cocoa"]},{"prompt":"Le chocolat noir","answer":"dark chocolate"},{"prompt":"Le chocolat au lait","answer":"milk chocolate"},{"prompt":"Le chocolat blanc","answer":"white chocolate"},{"prompt":"Les pépites de chocolat","answer":"chocolate chips"},{"prompt":"Le caramel","answer":"caramel"},{"prompt":"Le sirop","answer":"syrup"},{"prompt":"La crème au beurre","answer":"buttercream"},{"prompt":"Le jaune d’œuf","answer":"the egg yolk","alts":["egg yolk","yolk"]},{"prompt":"Le blanc d’œuf","answer":"the egg white","alts":["egg white"]},{"prompt":"La poudre d’amandes","answer":"ground almonds","alts":["almond powder"]},{"prompt":"La pâte brisée","answer":"shortcrust pastry"},{"prompt":"La pâte sablée","answer":"sweet pastry dough","alts":["sweet pastry","shortcrust pastry"]},{"prompt":"La pâte à choux","answer":"choux pastry"},{"prompt":"La génoise","answer":"a sponge cake","alts":["sponge cake"]},{"prompt":"Le brownie","answer":"a brownie","alts":["brownie"]},{"prompt":"Le cheesecake","answer":"a cheesecake","alts":["cheesecake"]},{"prompt":"Le doughnut","answer":"a doughnut","alts":["doughnut","donut"]},{"prompt":"La gaufre","answer":"a waffle","alts":["waffle"]},{"prompt":"Le pancake","answer":"a pancake","alts":["pancake"]},{"prompt":"Le sablé","answer":"a shortbread","alts":["shortbread"]},{"prompt":"Le mille-feuille","answer":"a mille-feuille","alts":["mille-feuille"]},{"prompt":"Le coulis de fruits","answer":"fruit purée","alts":["a fruit purée","purée"]},{"prompt":"La fraise","answer":"a strawberry","alts":["strawberry"]},{"prompt":"La framboise","answer":"a raspberry","alts":["raspberry"]},{"prompt":"Le citron","answer":"a lemon","alts":["lemon"]},{"prompt":"La pomme","answer":"an apple","alts":["apple"]},{"prompt":"La poire","answer":"a pear","alts":["pear"]},{"prompt":"La cerise","answer":"a cherry","alts":["cherry"]},{"prompt":"La noisette","answer":"a hazelnut","alts":["hazelnut","hazelnuts"]},{"prompt":"La pistache","answer":"a pistachio","alts":["pistachio","pistachios"]},{"prompt":"Faire fondre (le chocolat)","answer":"to melt","alts":["melt"]},{"prompt":"Battre (les œufs)","answer":"to beat","alts":["beat"]},{"prompt":"Incorporer délicatement","answer":"to fold in","alts":["fold in"]},{"prompt":"Napper en filet","answer":"to drizzle","alts":["drizzle"]},{"prompt":"Saupoudrer","answer":"to sprinkle","alts":["sprinkle"]},{"prompt":"Refroidir (au frigo)","answer":"to chill","alts":["chill"]},{"prompt":"Le compote de pommes","answer":"applesauce","alts":["apple sauce","compote"]},{"prompt":"Colorant alimentaire","answer":"food coloring","alts":["food colouring"]},{"prompt":"Le gâteau au chocolat","answer":"chocolate cake"},{"prompt":"La tarte aux pommes","answer":"apple pie"},{"prompt":"Le petit gâteau individuel","answer":"a cupcake","alts":["cupcake"]},{"prompt":"La mousse au chocolat","answer":"chocolate mousse"},{"prompt":"Le soufflé au chocolat","answer":"a chocolate soufflé","alts":["a soufflé"]},{"prompt":"La tarte aux fraises","answer":"a strawberry tart"},{"prompt":"La tarte Tatin","answer":"a tarte Tatin","alts":["an upside-down apple tart"]},{"prompt":"Le clafoutis","answer":"a clafoutis"},{"prompt":"Les choux à la crème","answer":"cream puffs","alts":["profiteroles"]},{"prompt":"Le Paris-Brest","answer":"a Paris-Brest"},{"prompt":"La croquembouche","answer":"a croquembouche"},{"prompt":"L'Opéra","answer":"an Opéra cake"},{"prompt":"La forêt-noire","answer":"a Black Forest cake"},{"prompt":"Le tiramisu","answer":"a tiramisu"},{"prompt":"Le baklava","answer":"baklava"},{"prompt":"Le strudel aux pommes","answer":"an apple strudel"},{"prompt":"La frangipane","answer":"frangipane","alts":["almond cream"]},{"prompt":"La pâte d'amandes","answer":"marzipan","alts":["almond paste"]},{"prompt":"Le zeste (de citron)","answer":"the zest"},{"prompt":"Le lemon curd","answer":"lemon curd"},{"prompt":"Le bain-marie","answer":"a bain-marie","alts":["a water bath"]},{"prompt":"Tempérer (le chocolat)","answer":"to temper (the chocolate)","alts":["to temper"]},{"prompt":"Le plateau tournant","answer":"the turntable"},{"prompt":"La spatule (maryse)","answer":"the spatula"},{"prompt":"La gélatine","answer":"gelatine","alts":["gelatin"]},{"prompt":"La glace à la vanille","answer":"vanilla ice cream","alts":["ice cream"]},{"prompt":"Le sorbet","answer":"a sorbet"},{"prompt":"Le flan (pâtissier)","answer":"a flan","alts":["custard tart"]},{"prompt":"Napper (un gâteau)","answer":"to glaze","alts":["to coat"]},{"prompt":"Chemiser (un moule)","answer":"to line (the tin)","alts":["to line"]},{"prompt":"Piquer (la pâte) à la fourchette","answer":"to dock (the pastry)","alts":["to dock"]},{"prompt":"Cuire à blanc","answer":"to bake blind"},{"prompt":"Le beurre pommade","answer":"softened butter"},{"prompt":"Le sucre vanillé","answer":"vanilla sugar"},{"prompt":"La crème liquide","answer":"whipping cream","alts":["liquid cream"]},{"prompt":"Le mascarpone","answer":"mascarpone"},{"prompt":"La rhubarbe","answer":"rhubarb"},{"prompt":"La mangue","answer":"a mango"},{"prompt":"L'ananas","answer":"a pineapple"},{"prompt":"La noix de coco","answer":"coconut"},{"prompt":"Le biscuit cuillère","answer":"a ladyfinger","alts":["a sponge finger"]},{"prompt":"La meringue française","answer":"French meringue"},{"prompt":"Le glaçage miroir","answer":"mirror glaze"}],"polls":[{"question":"Sondage surprise : le parfum gagnant ?","options":["Le chocolat","La vanille"]},{"question":"Sondage surprise : tarte préférée ?","options":["Aux pommes","Au citron"]},{"question":"Sondage surprise : le meilleur gâteau ?","options":["De la pâtisserie","Fait maison"]},{"question":"Sondage surprise : le macaron idéal ?","options":["Pistache","Framboise"]},{"question":"Sondage surprise : le glaçage parfait ?","options":["Au chocolat","Aux fruits"]},{"question":"Sondage surprise : ton dessert préféré est…","options":["Chaud","Glacé"]},{"question":"Sondage surprise : le dessert du vendredi ?","options":["Crème brûlée","Tiramisu"]},{"question":"Sondage surprise : l'éclair idéal ?","options":["Au chocolat","Au café"]},{"question":"Sondage surprise : le brownie parfait ?","options":["Avec des noix","Sans noix"]},{"question":"Sondage surprise : la quantité de glaçage ?","options":["Beaucoup !","Juste un peu"]},{"question":"Sondage surprise : le dessert glacé ?","options":["La glace","Le sorbet"]},{"question":"Sondage surprise : la meringue idéale est…","options":["Croquante","Moelleuse"]}]},{"id":"boucherie","name":"La Boucherie en anglais","emoji":"🥩","accent":"#ef5350","tagline":"Viandes, découpes et grillades : le vocabulaire du boucher","qcm":[{"question":"How do you say « le boucher »?","choices":["The butcher","The baker","The barber","The builder"],"answer":0},{"question":"Bacon comes from…","choices":["pork","beef","lamb","fish"],"answer":0},{"question":"How do you say « la viande hachée »?","choices":["Mixed meat","Minced meat","Matched meat","Munched meat"],"answer":1,"explain":"On dit aussi ground meat (US)."},{"question":"A thick slice of pork with a bone is…","choices":["a chip","a chop","a cheese","a chain"],"answer":1,"explain":"Une côtelette = a chop."},{"question":"« Une brochette » is…","choices":["a screwdriver","a sweater","a skewer","a ladder"],"answer":2},{"question":"Beef is the meat of…","choices":["cattle","pigs","sheep","chickens"],"answer":0},{"question":"« Une côtelette d’agneau » is…","choices":["a sheep chip","a lamp shop","a lamb chop","a lamb shop"],"answer":2},{"question":"Sausage meat is wrapped in…","choices":["a curtain","a casing","a carpet","a candle"],"answer":1,"explain":"La peau du saucisson = the casing (ou the skin)."},{"question":"How do you say « le jambon »?","choices":["Ham","Lamb","Jam","Ram"],"answer":0},{"question":"The butcher cuts meat with a big knife called a…","choices":["clover","cleaner","carver","cleaver"],"answer":3,"explain":"La hachette du boucher = a cleaver."},{"question":"« Le poulet rôti » is…","choices":["toast chicken","roast chicken","ghost chicken","roast kitchen"],"answer":1},{"question":"Meat from a young sheep is…","choices":["lamb","ham","beef","pork"],"answer":0},{"question":"How do you say « la volaille »?","choices":["Furniture","Pastry","Pottery","Poultry"],"answer":3},{"question":"Meat cooked on a barbecue is…","choices":["boiled","grilled","frozen","pickled"],"answer":1},{"question":"« Un rôti de bœuf » is…","choices":["a roast beef","a roast pork","a roast lamb","a roast fish"],"answer":0},{"question":"A top-quality rib steak with the bone is…","choices":["a ribeye","an eyeball","a ribbon","a rainbow"],"answer":0,"explain":"L’entrecôte avec os = a ribeye steak."},{"question":"A tender cut from the lower back of the cow is…","choices":["a sirloin","a seagull","a sailor","a splinter"],"answer":0,"explain":"L’aloyau / le contre-filet = the sirloin."},{"question":"The most tender beef cut, the « filet », is…","choices":["the tenderloin","the trampoline","the tender box","the tailor"],"answer":0},{"question":"A very young calf gives us…","choices":["veal","venison","mutton","pork"],"answer":0},{"question":"An older sheep gives us…","choices":["mutton","lamb","veal","beef"],"answer":0},{"question":"A chicken leg piece with the drum shape is…","choices":["a drumstick","a drum","a dumbbell","a diploma"],"answer":0,"explain":"Le pilon = a drumstick."},{"question":"Chicken breast without the bone is…","choices":["a chicken breast fillet","a chicken shirt","a chicken trunk","a chicken lid"],"answer":0,"explain":"L’escalope / le filet = a fillet."},{"question":"Meat eaten with blood still inside is cooked…","choices":["rare","raw","well-done","burnt"],"answer":0,"explain":"Bleu / saignant = rare ; cru = raw."},{"question":"Meat cooked all the way through is…","choices":["well-done","well-fed","well-known","well-made"],"answer":0},{"question":"Soft meat is ___ ; hard meat is tough.","choices":["tender","tinsel","timber","tumble"],"answer":0,"explain":"Tendre = tender."},{"question":"To keep meat fresh in winter, butchers used to ___ it.","choices":["salt","soap","steam","shape"],"answer":0,"explain":"Salé = salted — la conservation historique."},{"question":"A sauce you put meat in before cooking is…","choices":["a marinade","a mascara","a marmalade","a machine"],"answer":0},{"question":"The knife used to cut meat off the bone is…","choices":["a boning knife","a bonding knife","a bowling knife","a boomerang"],"answer":0,"explain":"Le couteau à désosser = a boning knife."},{"question":"Butchers hang beef to make it more tender. This is…","choices":["dry ageing","dry cleaning","dry walking","dry painting"],"answer":0,"explain":"Le maturage / l’affinage à sec = dry ageing."},{"question":"« Le bœuf maturé » tastes more…","choices":["flavourful","frozen","fluffy","floury"],"answer":0,"explain":"La maturation concentre les saveurs."},{"question":"The butcher sells meat over the…","choices":["counter","commander","computer","curtain"],"answer":0,"explain":"Le comptoir = the counter."},{"question":"Meat is sold by the…","choices":["kilo","meter","liter","hour"],"answer":0},{"question":"Before wrapping meat, the butcher uses…","choices":["butcher glass","butcher stones","butcher paint","butcher paper"],"answer":3,"explain":"Le papier boucher = butcher paper."},{"question":"The internal organ meats, like liver and kidneys, are called…","choices":["outfit","awful","official","offal"],"answer":3,"explain":"Les abats = offal (prononcé « OFF-ol », attention !)."},{"question":"« Le foie » is…","choices":["ladder","lever","livre","liver"],"answer":3},{"question":"A duck’s fatty cooked skin is famous as…","choices":["slippery duck skin","sleepy duck skin","dripping duck skin","crispy duck skin"],"answer":3,"explain":"Le canard laqué est croustillant = crispy."},{"question":"Meat with smoke flavor and no cooking needed is…","choices":["spilled","soaked","spiked","smoked"],"answer":3,"explain":"Fumé = smoked."},{"question":"To cook gently in liquid for hours is…","choices":["to summarise","to shimmer","to simmer down","to simmer"],"answer":3,"explain":"Mijoter = to simmer."},{"question":"A very thick steak cut between ribs is…","choices":["a toothpick steak","a thunder steak","a tomato steak","a tomahawk steak"],"answer":3,"explain":"Le côte de bœuf géante à manche = a tomahawk steak."},{"question":"Meat cut into very thin slices for fondue is…","choices":["thrice sliced","thickly sliced","twice sliced","thinly sliced"],"answer":3},{"question":"The machine that turns meat into minced meat is…","choices":["a meat grader","a meat glider","a meat grater","a meat grinder"],"answer":3,"explain":"Le hachoir = a meat grinder (ou mincer)."},{"question":"« Une tranche de dinde » is…","choices":["a pigeon slice","a chicken slice","a duck slice","a turkey slice"],"answer":3,"explain":"La dinde = turkey."},{"question":"Chicken wings are famous when they are…","choices":["slippy","sleepy","shiny","spicy"],"answer":3,"explain":"Les ailes piquantes = spicy wings !"},{"question":"The butcher keeps meat cold in the…","choices":["display frame","display floor","display flower","display fridge"],"answer":3,"explain":"Le réfrigérateur d’exposition = the display fridge."},{"question":"Before grilling, you can rub the meat with salt and pepper. This is…","choices":["searching","seasick","sealing","seasoning"],"answer":3,"explain":"Assaisonner = to season."},{"question":"The white streaks of fat inside a good steak are called…","choices":["rind","crumbs","brine","marbling"],"answer":3,"explain":"Le persillé = the marbling."},{"question":"« La bavette de bœuf » in English is…","choices":["a chop","a ribeye","a drumstick","a flank steak"],"answer":3},{"question":"« L'onglet » in English is…","choices":["the rind","the tenderloin","the shank","the hanger steak"],"answer":3},{"question":"The steak with a T-shaped bone in the middle is…","choices":["a patty","a flank steak","a chop","a T-bone steak"],"answer":3},{"question":"« Le jarret », the leg cut full of collagen, is…","choices":["the rump","the sirloin","the flank","the shank"],"answer":3},{"question":"The chuck cut comes from the…","choices":["back","leg","belly","shoulder"],"answer":3,"explain":"La macreuse / le col : the chuck (épaule)."},{"question":"« Le carré d'agneau » in English is…","choices":["a shoulder of lamb","a lamb chop","a leg of lamb","a rack of lamb"],"answer":3},{"question":"A noisette is a round medallion cut from the lamb's…","choices":["neck","hoof","loin","tail"],"answer":2},{"question":"Deer meat is called…","choices":["mutton","veal","venison","rabbit"],"answer":2},{"question":"Wild boar meat is called…","choices":["hare","venison","wild boar","duck"],"answer":2},{"question":"A tiny game bird served roasted is…","choices":["a goose","a turkey","a quail","a duck"],"answer":2,"explain":"La caille = the quail."},{"question":"« La pintade » in English is…","choices":["a pigeon","a quail","a guinea fowl","a pheasant"],"answer":2},{"question":"A very small young chicken (about 500 g) is…","choices":["a turkey","a capon","a poussin","a duck"],"answer":2},{"question":"A chicken supreme is a breast served with…","choices":["rice","its skin removed","its wing bone","bones only"],"answer":2},{"question":"Beef jerky is meat that is dried and…","choices":["boiled","frozen","salted","creamed"],"answer":2},{"question":"Carpaccio, the dish of raw thin beef, was invented in…","choices":["London","Paris","Venice","Rome"],"answer":2},{"question":"Steak tartare is minced beef served…","choices":["smoked","fried","raw","stewed"],"answer":2},{"question":"A smash burger is pressed flat while cooking on a…","choices":["spit","grill","griddle","rack"],"answer":2,"explain":"La plancha / plaque chaude = the griddle."},{"question":"Wagyu beef, famous for its marbling, comes from…","choices":["Argentina","Brazil","Japan","Ireland"],"answer":2},{"question":"Meat prepared following Jewish dietary rules is called…","choices":["organic","halal","kosher","smoked"],"answer":2},{"question":"Grass-fed beef means the cattle ate mostly…","choices":["fish","corn","grass","sweets"],"answer":2},{"question":"Letting cooked meat sit for a few minutes before cutting is…","choices":["searing","trimming","resting","larding"],"answer":2,"explain":"Laisser reposer = to rest (the meat)."},{"question":"Searing meat means cooking it briefly at ___ heat.","choices":["no","low","high","warm"],"answer":2,"explain":"Saisir = to sear : une croûte dorée qui garde les jus."},{"question":"The reverse sear starts the steak in the ___ and finishes it in the pan.","choices":["microwave","freezer","oven","sink"],"answer":2},{"question":"Sous-vide meat cooks in a water bath inside a…","choices":["glass jar","paper bag","vacuum bag","cloth"],"answer":2},{"question":"Basting means pouring ___ over the meat while it roasts.","choices":["vinegar","cold water","its juices","milk"],"answer":2,"explain":"Arroser = to baste."},{"question":"Deglazing the pan with wine creates a sauce called…","choices":["a rind","a brine","a jus","a casing"],"answer":2,"explain":"Déglacer = to deglaze ; le jus = the jus."},{"question":"Gravy is a hot sauce made mainly with…","choices":["tomatoes","meat juices","cream and sugar","vinegar"],"answer":1},{"question":"The chewy connective tissue you leave on the plate is…","choices":["marbling","gristle","crust","brine"],"answer":1,"explain":"Le cartilage / nerve = the gristle."},{"question":"The shiny tissue that connects muscle to bone is…","choices":["marbling","sinew","rind","frost"],"answer":1,"explain":"Le nerf = the sinew."},{"question":"Trimming a steak means cutting off the extra…","choices":["salt","fat","smoke","paper"],"answer":1,"explain":"Parer = to trim : on retire l'excédent de gras."},{"question":"Butchers tie roasts with string so they keep their…","choices":["colour","shape","price","name"],"answer":1,"explain":"Ficeler = to tie."},{"question":"Larding means covering lean meat with a thin layer of…","choices":["pastry","bacon","dough","cheese"],"answer":1,"explain":"La barde : une fine tranche de lard = bacon."},{"question":"Bone broth is made by simmering bones for hours to extract the…","choices":["marbling","collagen","smoke","rind"],"answer":1,"explain":"Le collagène = the collagen."},{"question":"Butchers sell cheap meaty ___ for making stock.","choices":["steaks","bones","fillets","chops"],"answer":1},{"question":"Osso buco, the veal shank stew, comes from…","choices":["Madrid","Milan","Lyon","Vienna"],"answer":1},{"question":"« La souris d'agneau » is the lower part of the lamb's…","choices":["back","leg","chest","ear"],"answer":1},{"question":"Before being cut, beef is hung in the…","choices":["display case","cold room","bakery","freezer door"],"answer":1,"explain":"La chambre froide = the cold room."},{"question":"The thick layer of fat on top of a ribeye is the fat…","choices":["lid","cap","skin","bone"],"answer":1},{"question":"The small sweet bulb in the classic bavette sauce is…","choices":["a garlic clove","a shallot","an onion ring","a leek"],"answer":1,"explain":"L'échalote = the shallot."},{"question":"Steak au poivre is served with a ___ sauce.","choices":["vanilla","peppercorn","tomato","cheese"],"answer":1},{"question":"Béarnaise sauce is made with egg yolks and…","choices":["cream","butter","mustard","flour"],"answer":1},{"question":"« La langue de bœuf » in English is…","choices":["beef tail","beef tongue","beef cheek","beef heart"],"answer":1},{"question":"« Les ris de veau » in English are…","choices":["sweetmeats","sweetbreads","livers","kidneys"],"answer":1,"explain":"Attention : sweetbreads = les ris, pas du pain sucré !"},{"question":"Butchers cut through ribs and bones with a…","choices":["bread knife","band saw","peeler","whisk"],"answer":1,"explain":"La scie à ruban = the band saw."}],"words":[{"word":"sausage","ipa":"/ˈsɒsɪdʒ/","hint":"« SOSS-idj » : la saucisse"},{"word":"butcher","ipa":"/ˈbʊtʃər/","hint":"« BOU-tcheur » : le boucher"},{"word":"brisket","ipa":"/ˈbrɪskɪt/","hint":"« BRIS-kit » : la poitrine"},{"word":"tenderloin","ipa":"/ˈtendərlɔɪn/","hint":"« TEN-deur-loyn » : le filet"},{"word":"skewer","ipa":"/ˈskjuːər/","hint":"« SKYOU-eur » : la brochette"},{"word":"mince","ipa":"/mɪns/","hint":"« minss » : hacher"},{"word":"chop","ipa":"/tʃɒp/","hint":"« tchop » : la côtelette"},{"word":"marrow","ipa":"/ˈmærəʊ/","hint":"« MA-roh » : la moelle"},{"word":"ribs","ipa":"/rɪbz/","hint":"« ribs » : les côtes"},{"word":"ham","ipa":"/hæm/","hint":"« hamme » : le jambon"},{"word":"cleaver","ipa":"/ˈkliːvər/","hint":"« KLI-veur » : la hachette"},{"word":"poultry","ipa":"/ˈpəʊltri/","hint":"« PÔL-tri » : la volaille"},{"word":"beef","ipa":"/biːf/","hint":"« biif » : le bœuf"},{"word":"pork","ipa":"/pɔːk/","hint":"« pôrk » : le porc"},{"word":"veal","ipa":"/viːl/","hint":"« viil » : le veau"},{"word":"chicken","ipa":"/ˈtʃɪkɪn/","hint":"« TCHI-kin »"},{"word":"turkey","ipa":"/ˈtɜːki/","hint":"« TEUR-ki » : la dinde"},{"word":"duck","ipa":"/dʌk/","hint":"« dakk » : le canard"},{"word":"steak","ipa":"/steɪk/","hint":"« stèyk »"},{"word":"sirloin","ipa":"/ˈsɜːlɔɪn/","hint":"« SEUR-loyn » : l’aloyau"},{"word":"ribeye","ipa":"/ˈraɪbaɪ/","hint":"« RAÏ-baï » : l’entrecôte"},{"word":"fillet","ipa":"/ˈfɪlɪt/","hint":"« FI-lit » : un seul L qui se prononce !"},{"word":"liver","ipa":"/ˈlɪvə/","hint":"« LI-veur » : le foie"},{"word":"grill","ipa":"/ɡrɪl/","hint":"« gril »"},{"word":"roast","ipa":"/rəʊst/","hint":"« rôst » : rôti"},{"word":"raw","ipa":"/rɔː/","hint":"« rô » : cru"},{"word":"fresh","ipa":"/freʃ/","hint":"« frech » : frais"},{"word":"frozen","ipa":"/ˈfrəʊzən/","hint":"« FRÔ-zen » : congelé"},{"word":"tender","ipa":"/ˈtendə/","hint":"« TEN-deur » : tendre"},{"word":"tough","ipa":"/tʌf/","hint":"« taff » : dur, coriace"},{"word":"juicy","ipa":"/ˈdʒuːsi/","hint":"« DJOU-si » : juteux"},{"word":"rare","ipa":"/reə/","hint":"« rè-eur » : saignant"},{"word":"marinade","ipa":"/ˌmærɪˈneɪd/","hint":"« ma-ri-NÈYD »"},{"word":"grinder","ipa":"/ˈɡraɪndə/","hint":"« GRAÏN-deur » : le hachoir"},{"word":"counter","ipa":"/ˈkaʊntə/","hint":"« KAO-teur » : le comptoir"},{"word":"seasoning","ipa":"/ˈsiːzənɪŋ/","hint":"« SI-zeunine » : l’assaisonnement"},{"word":"venison","ipa":"/ˈvenɪzn/","hint":"« VÉ-ni-zeun » : le chevreuil"},{"word":"mutton","ipa":"/ˈmʌtn/","hint":"« MEU-teun » : la viande de mouton"},{"word":"lamb","ipa":"/læm/","hint":"« lam » : l'agneau (le b est muet)"},{"word":"offal","ipa":"/ˈɒfl/","hint":"« OFF-el » : les abats"},{"word":"kidney","ipa":"/ˈkɪdni/","hint":"« KID-ni » : le rognon"},{"word":"barbecue","ipa":"/ˈbɑːrbɪkjuː/","hint":"« BAR-bi-kou » : le barbecue"},{"word":"gristle","ipa":"/ˈɡrɪsl/","hint":"« GRIS-el » : le cartilage"},{"word":"sinew","ipa":"/ˈsɪnjuː/","hint":"« SI-niou » : le nerf"},{"word":"marbling","ipa":"/ˈmɑːrblɪŋ/","hint":"« MAR-bling » : le persillé"},{"word":"band saw","ipa":"/bænd sɔː/","hint":"« band SOR » : la scie à ruban"},{"word":"dry-aged","ipa":"/ˌdraɪ ˈeɪdʒd/","hint":"« drai ÈDJD » : maturé à sec"},{"word":"sous-vide","ipa":"/suː ˈviːd/","hint":"« sou VID » : mot français utilisé en anglais !"},{"word":"sear","ipa":"/sɪər/","hint":"« si-eur » : saisir"},{"word":"carving","ipa":"/ˈkɑːrvɪŋ/","hint":"« CAR-ving » : découper la viande"},{"word":"carving fork","ipa":"/ˈkɑːrvɪŋ fɔːrk/","hint":"« CAR-ving FORK » : la fourchette à découper"},{"word":"sharpening steel","ipa":"/ˈʃɑːrpnɪŋ stiːl/","hint":"« CHAR-pning STIL » : le fusil à aiguiser"},{"word":"cling film","ipa":"/klɪŋ fɪlm/","hint":"« kling FILM » : le film étirable"},{"word":"string","ipa":"/strɪŋ/","hint":"« strine » : la ficelle"},{"word":"cold room","ipa":"/kəʊld ruːm/","hint":"« kould ROUM » : la chambre froide"},{"word":"hook","ipa":"/hʊk/","hint":"« huck » : le croc"},{"word":"ageing","ipa":"/ˈeɪdʒɪŋ/","hint":"« È-djing » : la maturation"},{"word":"rump","ipa":"/rʌmp/","hint":"« ramp » : la culotte / le rumsteck"},{"word":"flank","ipa":"/flæŋk/","hint":"« flank » : la bavette"},{"word":"jerky","ipa":"/ˈdʒɜːrki/","hint":"« DJEUR-ki » : la viande séchée"}],"rapids":[{"prompt":"Le boucher","answer":"the butcher","alts":["butcher"]},{"prompt":"La saucisse","answer":"a sausage","alts":["sausage"]},{"prompt":"Le jambon","answer":"ham"},{"prompt":"La viande hachée","answer":"minced meat","alts":["mince","ground meat","ground beef"]},{"prompt":"La brochette","answer":"a skewer","alts":["skewer"]},{"prompt":"La côtelette","answer":"a chop","alts":["chop","a cutlet","cutlet"]},{"prompt":"Le poulet rôti","answer":"roast chicken"},{"prompt":"La volaille","answer":"poultry"},{"prompt":"La viande de porc","answer":"pork"},{"prompt":"L’agneau","answer":"lamb"},{"prompt":"Le bœuf","answer":"beef"},{"prompt":"Le veau","answer":"veal"},{"prompt":"La dinde","answer":"turkey"},{"prompt":"Le canard","answer":"duck"},{"prompt":"Le lapin","answer":"rabbit"},{"prompt":"Le filet de bœuf","answer":"the tenderloin","alts":["tenderloin","filet"]},{"prompt":"L’entrecôte","answer":"the ribeye","alts":["ribeye","rib steak"]},{"prompt":"Le rumsteck","answer":"the sirloin","alts":["sirloin","rump steak"]},{"prompt":"La poitrine (de porc)","answer":"pork belly"},{"prompt":"Les travers de porc","answer":"spare ribs","alts":["spare rib","ribs"]},{"prompt":"Le gigot (d’agneau)","answer":"a leg of lamb","alts":["leg of lamb","the leg"]},{"prompt":"L’épaule (d’agneau)","answer":"a shoulder of lamb","alts":["shoulder","lamb shoulder"]},{"prompt":"Le pilon de poulet","answer":"a drumstick","alts":["drumstick"]},{"prompt":"L’aile de poulet","answer":"a chicken wing","alts":["chicken wing","wings"]},{"prompt":"Le blanc de poulet","answer":"chicken breast","alts":["a chicken breast"]},{"prompt":"La cuisse (de poulet)","answer":"the thigh","alts":["thigh","chicken thigh"]},{"prompt":"Le foie","answer":"liver"},{"prompt":"Le rognon","answer":"the kidney","alts":["kidney"]},{"prompt":"Les abats","answer":"offal"},{"prompt":"La viande saignante","answer":"rare (meat)","alts":["rare"]},{"prompt":"La viande à point","answer":"medium","alts":["medium rare"]},{"prompt":"La viande bien cuite","answer":"well-done","alts":["well done"]},{"prompt":"La viande crue","answer":"raw meat","alts":["raw"]},{"prompt":"La viande tendre","answer":"tender meat","alts":["tender"]},{"prompt":"La viande coriace","answer":"tough meat","alts":["tough"]},{"prompt":"La viande juteuse","answer":"juicy meat","alts":["juicy"]},{"prompt":"La viande fumée","answer":"smoked meat","alts":["smoked"]},{"prompt":"La marinade","answer":"a marinade","alts":["marinade"]},{"prompt":"Assaisonner","answer":"to season","alts":["season"]},{"prompt":"Griller","answer":"to grill","alts":["grill"]},{"prompt":"Rôtir","answer":"to roast","alts":["roast"]},{"prompt":"Mijoter","answer":"to simmer","alts":["simmer"]},{"prompt":"Découper (la viande)","answer":"to carve","alts":["carve"]},{"prompt":"Désosser","answer":"to debone","alts":["debone","to remove the bone"]},{"prompt":"La hachette","answer":"the cleaver","alts":["cleaver"]},{"prompt":"Le couteau à désosser","answer":"a boning knife","alts":["boning knife"]},{"prompt":"Le hachoir (machine)","answer":"the meat grinder","alts":["meat grinder","mincer"]},{"prompt":"Le comptoir","answer":"the counter","alts":["counter"]},{"prompt":"Le réfrigérateur d’exposition","answer":"the display fridge","alts":["display fridge","display case"]},{"prompt":"Le papier boucher","answer":"butcher paper","alts":["butcher’s paper"]},{"prompt":"Peser","answer":"to weigh","alts":["weigh"]},{"prompt":"L’emballage sous vide","answer":"vacuum packing","alts":["vacuum pack","vacuum-packed"]},{"prompt":"Le grill (la grille de cuisson)","answer":"the grill","alts":["grill"]},{"prompt":"La maturage à sec","answer":"dry ageing","alts":["dry aging","dry-aged"]},{"prompt":"Le sel et le poivre","answer":"salt and pepper"},{"prompt":"Le barbecue","answer":"a barbecue","alts":["barbecue","BBQ"]},{"prompt":"Le steak haché","answer":"a beef patty","alts":["beef patty","patty","a hamburger patty"]},{"prompt":"Le poulet fermier","answer":"free-range chicken","alts":["free range chicken"]},{"prompt":"La saucisse fraîche","answer":"a fresh sausage","alts":["fresh sausage"]},{"prompt":"La bavette (de bœuf)","answer":"a flank steak"},{"prompt":"L'onglet","answer":"the hanger steak"},{"prompt":"Le T-bone","answer":"a T-bone steak"},{"prompt":"Le chateaubriand","answer":"a chateaubriand"},{"prompt":"Le carré d'agneau","answer":"a rack of lamb"},{"prompt":"La noisette d'agneau","answer":"a lamb noisette","alts":["a noisette","a lamb medallion"]},{"prompt":"Le gibier","answer":"game (meat)","alts":["game"]},{"prompt":"Le chevreuil","answer":"venison"},{"prompt":"Le sanglier","answer":"wild boar"},{"prompt":"La caille","answer":"a quail"},{"prompt":"La pintade","answer":"a guinea fowl"},{"prompt":"Le poussin","answer":"a poussin","alts":["a baby chicken"]},{"prompt":"La cuisse de dinde","answer":"a turkey thigh"},{"prompt":"Le jambonneau","answer":"a ham hock","alts":["a pork knuckle"]},{"prompt":"La culotte (de bœuf)","answer":"the rump"},{"prompt":"La joue de bœuf","answer":"beef cheek"},{"prompt":"La queue de bœuf","answer":"oxtail"},{"prompt":"Le jarret (de bœuf)","answer":"the shank"},{"prompt":"Le gras double","answer":"tripe"},{"prompt":"La cervelle","answer":"brains"},{"prompt":"La langue de bœuf","answer":"beef tongue"},{"prompt":"Les ris de veau","answer":"sweetbreads"},{"prompt":"Le cœur","answer":"the heart"},{"prompt":"L'os à moelle","answer":"a marrow bone"},{"prompt":"Le bouillon (d'os)","answer":"bone broth"},{"prompt":"La viande vieillie","answer":"aged meat"},{"prompt":"La viande halal","answer":"halal meat"},{"prompt":"La viande casher","answer":"kosher meat"},{"prompt":"Le bœuf nourri à l'herbe","answer":"grass-fed beef"},{"prompt":"Le bœuf Wagyu","answer":"Wagyu beef"},{"prompt":"La cuisson sous vide","answer":"sous-vide cooking"},{"prompt":"Saisir (la viande)","answer":"to sear"},{"prompt":"Arroser (pendant la cuisson)","answer":"to baste"},{"prompt":"Déglacer","answer":"to deglaze"},{"prompt":"Laisser reposer (la viande)","answer":"to rest (the meat)","alts":["to rest"]},{"prompt":"Parer (la viande)","answer":"to trim"},{"prompt":"Ficeler (un rôti)","answer":"to tie (a roast)","alts":["to tie"]},{"prompt":"Larder","answer":"to lard"},{"prompt":"Le couteau à découper","answer":"a carving knife"},{"prompt":"Le fusil (à aiguiser)","answer":"a sharpening steel"},{"prompt":"La scie à os","answer":"a bone saw","alts":["a band saw"]},{"prompt":"Le film étirable","answer":"cling film"},{"prompt":"La chambre froide","answer":"the cold room"},{"prompt":"Le croc (à viande)","answer":"the meat hook"},{"prompt":"Le carpaccio","answer":"carpaccio"},{"prompt":"Le tartare (de bœuf)","answer":"steak tartare","alts":["beef tartare"]},{"prompt":"Le jerky de bœuf","answer":"beef jerky"}],"polls":[{"question":"Sondage surprise : ta viande préférée ?","options":["Le bœuf","Le poulet"]},{"question":"Sondage surprise : ta cuisson de steak idéale ?","options":["Saignante","À point"]},{"question":"Sondage surprise : la star du barbecue ?","options":["Les brochettes","Les saucisses"]},{"question":"Sondage surprise : le burger parfait ?","options":["Avec du fromage","Sans fromage"]},{"question":"Sondage surprise : la sauce du steak ?","options":["Au poivre","Au beurre blanc"]},{"question":"Sondage surprise : tu achètes ta viande…","options":["Chez le boucher","Au supermarché"]},{"question":"Sondage surprise : le poulet idéal ?","options":["Rôti","Grillé"]},{"question":"Sondage surprise : grillades d'été ?","options":["L'agneau","Le porc"]},{"question":"Sondage surprise : la marinade est…","options":["Indispensable","Pas nécessaire"]},{"question":"Sondage surprise : le morceau le plus tendre ?","options":["Le filet","L'entrecôte"]},{"question":"Sondage surprise : la sauce du steak se met…","options":["À part","Sur la viande"]},{"question":"Sondage surprise : pour un mijoté parfait ?","options":["Cuisson lente","Cuisson rapide"]}]},{"id":"tourier","name":"Le Tourier en anglais","emoji":"🥐","accent":"#ff8c42","tagline":"Croissants, feuilletage et viennoiseries : le vocabulaire du tourier","qcm":[{"question":"What does the tourier make?","choices":["Soups","Sausages","Croissants and laminated pastries","Ice creams"],"answer":2,"explain":"Le tourier est le spécialiste des pâtes feuilletées et de la viennoiserie."},{"question":"The special fat you fold into the dough is…","choices":["hot soup","cold butter","olive oil","mustard"],"answer":1,"explain":"Le beurre de tourage = cold (laminating) butter."},{"question":"« Tourer la pâte » means…","choices":["to eat the dough","to freeze the dough","to sell the dough","to fold and roll the dough"],"answer":3,"explain":"Le tourage = lamination : on plie et on étale la pâte plusieurs fois."},{"question":"A croissant has many thin…","choices":["layers","lawyers","players","showers"],"answer":0,"explain":"Les fines couches du feuilletage = layers."},{"question":"How do you say « le chausson aux pommes »?","choices":["an apple pie","an apple turnover","an apple cake","an apple juice"],"answer":1,"explain":"Le chausson aux pommes = an apple turnover."},{"question":"In American English, a pain au chocolat is often called…","choices":["a chocolate bread","a chocolate bun","a chocolate croissant","a chocolate roll"],"answer":2},{"question":"The machine that flattens the dough evenly is…","choices":["a dishwasher","a blender","a fridge","a dough sheeter"],"answer":3,"explain":"Le laminoir = a dough sheeter."},{"question":"To make the croissants shiny and golden, you brush them with…","choices":["washing powder","egg wash","shower gel","paint"],"answer":1,"explain":"La dorure = egg wash (de l’œuf battu)."},{"question":"Before baking, the croissants must rise. This step is called…","choices":["proving","driving","diving","dining"],"answer":0,"explain":"La pousse (l’apprêt) = proving (US : proofing)."},{"question":"You bake the pastries on a tray covered with…","choices":["newspaper","sandpaper","parchment paper","wallpaper"],"answer":2,"explain":"Le papier sulfurisé = parchment paper (baking paper)."},{"question":"The jam or cream inside a Danish pastry is the…","choices":["feeling","filling","falling","failing"],"answer":1,"explain":"La garniture = the filling."},{"question":"How do you say « croustillant »?","choices":["crusty","crazy","creamy","crispy"],"answer":3,"explain":"Croustillant = crispy ; un feuilletage qui croustille = flaky."},{"question":"The Epiphany cake made with puff pastry is…","choices":["the queen cake","the king cake","the star cake","the moon cake"],"answer":1,"explain":"La galette des rois = the king cake."},{"question":"Good laminated dough is light and…","choices":["sticky","wet","flaky","heavy"],"answer":2,"explain":"Feuilleté, qui fait des feuilles = flaky."},{"question":"The person who makes laminated doughs in the bakery is…","choices":["a butcher","a barber","a builder","a tourier"],"answer":3,"explain":"Le tourier = a tourier (the laminated-dough specialist)."},{"question":"The cold block of butter wrapped in dough is called the…","choices":["butter block","butter brick","butter bone","butter bulb"],"answer":0,"explain":"Le pâton de beurre = the butter block."},{"question":"One complete fold of the dough is called a…","choices":["turn","torne","tour","toad"],"answer":0,"explain":"Un tour de tourage = a (book/single/double) turn."},{"question":"Between two turns, the dough must…","choices":["rest in the fridge","go in the oven","swim in water","sing a song"],"answer":0,"explain":"Le repos au froid = to rest (chill) in the fridge."},{"question":"To cut the extra dough from the edges is…","choices":["to trim","to tremble","to train","to trade"],"answer":0,"explain":"Couper les chutes / ébarber = to trim."},{"question":"The leftover dough after cutting is…","choices":["scraps","scrubs","screams","scrolls"],"answer":0,"explain":"Les chutes = (dough) scraps."},{"question":"A croissant should have a nice curved…","choices":["shape","colour","label","smell"],"answer":0,"explain":"La courbe du croissant : the (curved) shape."},{"question":"« La pousse » is called ___ in American English.","choices":["proofing","scoring","lamination","docking"],"answer":0,"explain":"En anglais US : proofing (UK : proving)."},{"question":"A palmier is shaped like…","choices":["a palm leaf","a palm tree trunk","a hand","a heart"],"answer":0,"explain":"Le palmier = a palm leaf shape — on l’appelle aussi elephant ear !"},{"question":"A croissant crumb should be…","choices":["honeycombed","honeybees","honey-free","honking"],"answer":0,"explain":"La mie alvéolée comme un rayon de miel = honeycombed."},{"question":"A soft, wet pastry that lost its crispiness is…","choices":["soggy","sunny","sugary","salty"],"answer":0,"explain":"Détrempe, ramolli = soggy."},{"question":"The dough with yeast used for croissants is…","choices":["yeasted dough","yeast-less dough","yeast-free dough","anti-yeast dough"],"answer":0,"explain":"Une pâte levée = yeasted (leavened) dough."},{"question":"When croissants grow in the oven, we call it…","choices":["oven spring","oven singing","oven sailing","oven sinking"],"answer":0,"explain":"Le coup de feu / la pousse au four = oven spring."},{"question":"Butter for laminating must be…","choices":["pliable","probable","portable","printable"],"answer":0,"explain":"Souple mais pas fondu = pliable."},{"question":"If the dough is too warm, the butter…","choices":["leaks out","sleeps in","locks in","cleans up"],"answer":0,"explain":"Le beurre fuit = the butter leaks out !"},{"question":"The first sheeting of dough and butter makes the…","choices":["detrempe","detention","detergent","determination"],"answer":0,"explain":"La détrempe = the detrempe (the initial dough)."},{"question":"A Danish pastry spiral with custard is called…","choices":["a snail Danish","a snake Danish","a slug Danish","a snide Danish"],"answer":0,"explain":"L’escargot (palmier aux raisins) = a snail (Danish)."},{"question":"Puff pastry is light and airy thanks to…","choices":["steam between layers","magic dust","soda bubbles","warm air fans"],"answer":0,"explain":"La vapeur d’eau entre les couches fait lever le feuilletage."},{"question":"How do you say « la viennoiserie » in general?","choices":["viennoiserie / breakfast pastries","vienna bread","wine pastries","venison pastries"],"answer":0,"explain":"On garde le mot français ou on dit breakfast pastries."},{"question":"The butter used for croissants is usually…","choices":["unsalted butter","salted butter","peanut butter","almond butter"],"answer":0},{"question":"The last sheeting step before cutting croissants is…","choices":["rolling out","rolling in","rolling over","rolling up"],"answer":0,"explain":"Abaisser = to roll out (une abaisse = a rolled sheet)."},{"question":"To fold dough in three, like a letter, is a…","choices":["letter fold","letter bomb","letter box","letter head"],"answer":0,"explain":"Le tour simple en trois plis = a letter fold."},{"question":"A dough that folded in four is called a…","choices":["book shelf","book worm","book shop","book fold"],"answer":3,"explain":"Le tour double (en quatre) = a book fold."},{"question":"A kouign-amann is a caramelized pastry from…","choices":["Nice","Normandy","Paris","Brittany"],"answer":3,"explain":"Le kouign-amann vient de Bretagne !"},{"question":"A galette des rois hides a little figure called…","choices":["a faberge","a fever","a favor","a fève"],"answer":3,"explain":"La fève = a fève (lucky charm)."},{"question":"To brush dough gently with liquid is…","choices":["to bristle","to blush","to blast","to brush"],"answer":3},{"question":"A laminated pastry twisted with cinnamon sugar is…","choices":["a cinnamon boat","a cinnamon ball","a cinnamon bolt","a cinnamon roll"],"answer":3},{"question":"The tourier starts work very early because laminating…","choices":["takes long walks","takes hot water","takes loud music","takes time and cold"],"answer":3,"explain":"Le froid et le repos sont essentiels au tourage."},{"question":"A perfect croissant sound when you bite is…","choices":["a crush","a crash","a crackle of fire","a crunch"],"answer":3,"explain":"Le croustillant = the crunch."},{"question":"The croissant's curved shape reminds people of…","choices":["a wave","a star","a sunbeam","a crescent moon"],"answer":3},{"question":"The French word « croissant » means…","choices":["cream","crust","crumb","crescent"],"answer":3},{"question":"Legend says the croissant celebrates a victory over…","choices":["the English","the Romans","the Vikings","the Ottoman Empire"],"answer":3},{"question":"Puff pastry contains no…","choices":["salt","butter","flour","yeast"],"answer":3,"explain":"Le feuilletage lève grâce à la vapeur, sans levure."},{"question":"Unlike brioche, a plain croissant dough contains no…","choices":["sugar","flour","yeast","eggs"],"answer":3},{"question":"Danish pastries were brought to Denmark by…","choices":["Spanish sailors","Italian cooks","French monks","Austrian bakers"],"answer":3},{"question":"A palmier is also called…","choices":["a lion paw","a pig tail","a mouse ear","an elephant ear"],"answer":3},{"question":"Palmier dough is caramelized with butter and…","choices":["cocoa","honey","salt","sugar"],"answer":3},{"question":"The round puff pastry cake filled with almond cream is…","choices":["a strudel","a jalousie","a vol-au-vent","a pithiviers"],"answer":3},{"question":"A jalousie has ___ cut in the top before baking.","choices":["stars","holes","stripes","slits"],"answer":3,"explain":"Jalousie = persienne : des fentes laissent s'échapper la vapeur."},{"question":"Thin puff pastry strips baked golden and dusted with sugar are…","choices":["rusks","lardons","croutons","allumettes"],"answer":3},{"question":"A savory puff pastry case filled with creamy chicken is…","choices":["a kouign-amann","a pithiviers","a vol-au-vent","a palmier"],"answer":2},{"question":"Sacristains are twisted puff pastry sticks with…","choices":["garlic","raisins","chopped almonds","cheese"],"answer":2},{"question":"Kouign-amann means « butter cake » in…","choices":["Italian","German","Breton","Dutch"],"answer":2},{"question":"French butter contains at least ___ fat.","choices":["95%","50%","82%","30%"],"answer":2},{"question":"During lamination, everything must stay…","choices":["wet","warm","cold","sticky"],"answer":2},{"question":"Warm dough makes the layers…","choices":["crack","double","merge","shrink"],"answer":2,"explain":"Les couches se collent : plus de feuilletage !"},{"question":"A letter fold creates ___ layers.","choices":["two","four","three","six"],"answer":2},{"question":"A book fold creates ___ layers.","choices":["five","three","four","eight"],"answer":2,"explain":"Le tour double : quatre plis comme un livre."},{"question":"Classic French puff pastry usually gets…","choices":["ten turns","one turn","five or six turns","no turns"],"answer":2},{"question":"Croissant triangles are rolled from the…","choices":["left side","pointed end","wide end","middle"],"answer":2},{"question":"The pointed end of the croissant goes…","choices":["outside","on top","underneath","in the oven first"],"answer":2},{"question":"A properly proved croissant looks…","choices":["shiny","flat","puffy","dry"],"answer":2},{"question":"If croissants prove for too long, they…","choices":["turn green","double again","collapse","bake faster"],"answer":2},{"question":"The almond croissant is filled with…","choices":["jam","custard","frangipane","chocolate"],"answer":2},{"question":"The crumbly topping on some Danish pastries is called…","choices":["fondant","marzipan","streusel","custard"],"answer":2,"explain":"Le streusel : un sablé de beurre-sucre-farine."},{"question":"Pain aux raisins is a spiral filled with custard and…","choices":["olives","walnuts","raisins","bacon"],"answer":2},{"question":"Pain suisse is a square Danish filled with…","choices":["sausage","liver","custard","cheese"],"answer":2},{"question":"Croissants are baked until…","choices":["black","white","golden brown","pale"],"answer":2},{"question":"Croissant dough is kneaded ___ than bread dough.","choices":["more","less","longer","twice"],"answer":1,"explain":"Trop de pétrissage = trop de gluten = pâte élastique."},{"question":"Overworking the dough develops too much…","choices":["butter","gluten","sugar","steam"],"answer":1},{"question":"A croissant bakes in about…","choices":["1 hour","15 to 20 minutes","5 minutes","45 minutes"],"answer":1},{"question":"Laminated brioche is a cross between brioche and…","choices":["shortcrust","puff pastry","bread dough","cake batter"],"answer":1},{"question":"The détrempe usually rests…","choices":["one second","overnight","a week","not at all"],"answer":1,"explain":"Une nuit au froid : la pâte se détend, le beurre se fige."},{"question":"The overnight rest relaxes the gluten and ___ the butter.","choices":["melts","chills","cooks","sweetens"],"answer":1},{"question":"Vegan croissants replace butter with…","choices":["olive oil","margarine","cream","lard"],"answer":1},{"question":"The aroma of a fresh croissant comes mainly from…","choices":["garlic","butter","smoke","fish"],"answer":1},{"question":"A sausage baked inside puff pastry is…","choices":["a hot dog","a sausage roll","a skewer","a rusk"],"answer":1,"explain":"Le « sausage roll » est un grand classique britannique."},{"question":"A strudel uses stretched dough, not…","choices":["yeast","laminated dough","apples","sugar"],"answer":1},{"question":"Inverse puff pastry wraps the butter around the…","choices":["tray","dough","rack","knife"],"answer":1,"explain":"Feuilletage inversé : le beurre à l'extérieur !"},{"question":"Rough puff pastry is a ___ version of classic puff pastry.","choices":["longer","quicker","heavier","saltier"],"answer":1},{"question":"The croissant legend takes place at the siege of…","choices":["Paris","Vienna","Rome","Berlin"],"answer":1,"explain":"1683 : le siège de Vienne par les Ottomans."},{"question":"Puff pastry without yeast rises even ___ than croissants.","choices":["lower","higher","slower","less"],"answer":1,"explain":"Plus de couches = plus de vapeur = plus de pousse."},{"question":"Fresh viennoiserie cools on a ___ before being sold.","choices":["stove","rack","window","plate"],"answer":1},{"question":"If the butter block is too cold, it will…","choices":["melt","crack","vanish","double"],"answer":1},{"question":"A pain au chocolat is made with a rectangle of dough and…","choices":["apple slices","chocolate bars","almond cream","onions"],"answer":1},{"question":"Puff pastry folded quickly, with no rest between folds, is called…","choices":["inverse puff","rough puff","book fold","letter fold"],"answer":1,"explain":"Le « feuilletage rapide » = rough puff pastry."}],"words":[{"word":"laminate","ipa":"/ˈlæmɪneɪt/","hint":"« LA-mi-nèyt » : plaquer, laminer (faire le tourage)"},{"word":"folding","ipa":"/ˈfəʊldɪŋ/","hint":"« FÔL-dine » : le pliage de la pâte"},{"word":"butter","ipa":"/ˈbʌtər/","hint":"« BEU-teur » : le beurre"},{"word":"layers","ipa":"/ˈleɪərz/","hint":"« LÈ-eurz » : les fines couches du feuilletage"},{"word":"flaky","ipa":"/ˈfleɪki/","hint":"« FLÈY-ki » : feuilleté, croustillant"},{"word":"turnover","ipa":"/ˈtɜːnəʊvər/","hint":"« TŒRN-o-veur » : le chausson"},{"word":"sheeter","ipa":"/ˈʃiːtər/","hint":"« CHI-teur » : le laminoir"},{"word":"proving","ipa":"/ˈprəʊvɪŋ/","hint":"« PRÔ-ving » : la pousse de la pâte"},{"word":"crispy","ipa":"/ˈkrɪspi/","hint":"« KRIS-pi » : croustillant"},{"word":"shiny","ipa":"/ˈʃaɪni/","hint":"« CHAY-ni » : brillant, doré"},{"word":"Danish","ipa":"/ˈdeɪnɪʃ/","hint":"« DÈY-nich » : le petit pain danois"},{"word":"glaze","ipa":"/ɡleɪz/","hint":"« GLÈYZ » : la dorure, le glaçage"},{"word":"lamination","ipa":"/ˌlæmɪˈneɪʃən/","hint":"« la-mi-NÈY-cheun » : le tourage"},{"word":"lock-in","ipa":"/ˈlɒk ɪn/","hint":"« LO-kin » : le verrouillage du beurre"},{"word":"rest","ipa":"/rest/","hint":"« rest » : le repos de la pâte"},{"word":"chill","ipa":"/tʃɪl/","hint":"« tchil » : refroidir au froid"},{"word":"fridge","ipa":"/frɪdʒ/","hint":"« fridj » : le frigo"},{"word":"trim","ipa":"/trɪm/","hint":"« trim » : ébarber, couper les bords"},{"word":"scraps","ipa":"/skræps/","hint":"« skrappes » : les chutes de pâte"},{"word":"proofing","ipa":"/ˈpruːfɪŋ/","hint":"« PROU-fine » : la pousse (US)"},{"word":"rise","ipa":"/raɪz/","hint":"« raïz » : lever, gonfler"},{"word":"puff","ipa":"/pʌf/","hint":"« paff » : gonflé (puff pastry !)"},{"word":"pastry","ipa":"/ˈpeɪstri/","hint":"« PÈYS-tri » : la pâtisserie"},{"word":"soggy","ipa":"/ˈsɒɡi/","hint":"« SO-gi » : ramolli, détrempe"},{"word":"crisp","ipa":"/krɪsp/","hint":"« krisp » : croquant"},{"word":"honeycomb","ipa":"/ˈhʌnikəʊm/","hint":"« HANN-i-kôm » : la mie alvéolée"},{"word":"croissant","ipa":"/ˈkrwʌsɒnt/","hint":"En anglais : « KROU-ssont » !"},{"word":"palmier","ipa":"/ˈpælmieɪ/","hint":"« PALLE-mi-èy » : le palmier"},{"word":"buttery","ipa":"/ˈbʌtəri/","hint":"« BEU-teu-ri » : beurré"},{"word":"airy","ipa":"/ˈeəri/","hint":"« È-reu-ri » : aéré, léger"},{"word":"shape","ipa":"/ʃeɪp/","hint":"« chèyp » : la forme, façonner"},{"word":"curve","ipa":"/kɜːv/","hint":"« kœurv » : la courbe du croissant"},{"word":"pliable","ipa":"/ˈplaɪəbl/","hint":"« PLAÏ-eu-beul » : souple"},{"word":"leaks","ipa":"/liːks/","hint":"« liiks » : fuit (le beurre qui fuit !)"},{"word":"golden","ipa":"/ˈɡəʊldən/","hint":"« GÔL-den » : doré"},{"word":"crunch","ipa":"/krʌntʃ/","hint":"« kranntch » : le croustillant"},{"word":"crescent","ipa":"/ˈkresnt/","hint":"« KRESS-ent » : le croissant de lune"},{"word":"viennoiserie","ipa":"/ˌvjenwɒzəˈriː/","hint":"« vien-no-zeu-RI » : mot français gardé en anglais"},{"word":"letter fold","ipa":"/ˈletə fəʊld/","hint":"« LE-teur FOULD » : le tour simple en 3"},{"word":"book fold","ipa":"/bʊk fəʊld/","hint":"« bouk FOULD » : le tour double en 4"},{"word":"butter block","ipa":"/ˈbʌtə blɒk/","hint":"« BA-teur BLOK » : le pâton de beurre"},{"word":"oven spring","ipa":"/ˈʌvən sprɪŋ/","hint":"« OV-neun SPRING » : le coup de feu au four"},{"word":"raisin","ipa":"/ˈreɪzn/","hint":"« RÈï-zeun » : le raisin sec"},{"word":"almond","ipa":"/ˈɑːmənd/","hint":"« AM-eund » : l'amande (le L est presque muet)"},{"word":"croissant dough","ipa":"/krəˈwɒsɒn dəʊ/","hint":"« kro-SO-son DOH » : la pâte à croissant"},{"word":"crimping","ipa":"/ˈkrɪmpɪŋ/","hint":"« CRIM-ping » : rainurer le bord à la pince"},{"word":"sealing","ipa":"/ˈsiːlɪŋ/","hint":"« SIL-ing » : souder les bords de la pâte"},{"word":"margarine","ipa":"/ˌmɑːrdʒəˈriːn/","hint":"« MAR-dje-RINE » : la margarine"},{"word":"sausage roll","ipa":"/ˈsɒsɪdʒ rəʊl/","hint":"« SOSSIDJ ROUL » : la saucisse feuilletée"},{"word":"kouign-amann","ipa":"/ˌkwɪnəˈmæn/","hint":"« kouigne-AMANN » : le gâteau breton au beurre"},{"word":"vol-au-vent","ipa":"/ˌvɒləʊˈvɒ̃/","hint":"« vol-o-VON » : mot français gardé !"},{"word":"rough puff","ipa":"/rʌf pʌf/","hint":"« raf FAF » : le feuilletage rapide"},{"word":"parchment","ipa":"/ˈpɑːrtʃmənt/","hint":"« PAR-cheument » : le papier cuisson"},{"word":"stretch","ipa":"/stretʃ/","hint":"« strétch » : étirer"},{"word":"sheet","ipa":"/ʃiːt/","hint":"« chit » : la feuille / abaisse de pâte"},{"word":"twist","ipa":"/twɪst/","hint":"« touist » : torsader"},{"word":"spiral","ipa":"/ˈspaɪrəl/","hint":"« SPAÏ-rel » : la spirale"},{"word":"brush","ipa":"/brʌʃ/","hint":"« brach » : badigeonner au pinceau"},{"word":"egg yolk","ipa":"/ˈeɡ jəʊk/","hint":"« èg JOUK » : le jaune d'œuf"},{"word":"chilled","ipa":"/tʃɪld/","hint":"« tchilld » : refroidi au froid"}],"rapids":[{"prompt":"Le beurre","answer":"butter"},{"prompt":"Le tourage (le pliage de la pâte)","answer":"lamination","alts":["folding","to laminate","laminate"]},{"prompt":"Le chausson aux pommes","answer":"an apple turnover","alts":["apple turnover","turnover"]},{"prompt":"La dorure (au jaune d’œuf)","answer":"egg wash","alts":["eggwash","an egg wash"]},{"prompt":"Le laminoir","answer":"the dough sheeter","alts":["dough sheeter","sheeter","the sheeter"]},{"prompt":"Le papier sulfurisé","answer":"parchment paper","alts":["baking paper","parchment"]},{"prompt":"La garniture","answer":"the filling","alts":["filling"]},{"prompt":"La pousse (l’apprêt de la pâte)","answer":"proving","alts":["proofing","the proving"]},{"prompt":"Feuilleté, croustillant","answer":"flaky","alts":["crispy"]},{"prompt":"La galette des rois","answer":"the king cake","alts":["king cake"]},{"prompt":"Le beurre de tourage","answer":"laminating butter","alts":["cold butter"]},{"prompt":"Le pâton de beurre","answer":"the butter block","alts":["butter block"]},{"prompt":"La détrempe","answer":"the detrempe","alts":["detrempe"]},{"prompt":"Un tour (de tourage)","answer":"a turn","alts":["turn"]},{"prompt":"Le tour simple (en 3 plis)","answer":"a letter fold","alts":["letter fold"]},{"prompt":"Le tour double (en 4 plis)","answer":"a book fold","alts":["book fold"]},{"prompt":"Le repos au froid","answer":"the rest","alts":["rest","to rest","chilling"]},{"prompt":"Abaisser (la pâte)","answer":"to roll out","alts":["roll out"]},{"prompt":"L’abaisse (pâte étalée)","answer":"a rolled sheet","alts":["rolled sheet","a sheet"]},{"prompt":"Ébarber / couper les bords","answer":"to trim","alts":["trim"]},{"prompt":"Les chutes de pâte","answer":"the scraps","alts":["scraps","dough scraps"]},{"prompt":"Le verrouillage du beurre","answer":"the lock-in","alts":["lock-in","locking in"]},{"prompt":"Le beurre qui fuit","answer":"butter leaking","alts":["the butter leaks out","leaking butter"]},{"prompt":"Souple (beurre de tourage)","answer":"pliable","alts":["soft and pliable"]},{"prompt":"Le coup de feu au four","answer":"oven spring","alts":["the oven spring"]},{"prompt":"La mie alvéolée","answer":"honeycombed crumb","alts":["honeycomb crumb","honeycombed"]},{"prompt":"Ramolli (pas croustillant)","answer":"soggy","alts":["soggy"]},{"prompt":"La pâte levée","answer":"yeasted dough","alts":["yeasted","leavened dough"]},{"prompt":"Le palmier","answer":"a palmier","alts":["palmier","palm leaf"]},{"prompt":"L’escargot (viennoiserie)","answer":"a snail Danish","alts":["snail","a snail"]},{"prompt":"Le pain aux raisins","answer":"a raisin Danish","alts":["raisin Danish","raisin roll"]},{"prompt":"Le croissant ordinaire (droit)","answer":"a straight croissant","alts":["straight croissant"]},{"prompt":"Le croissant courbé","answer":"a curved croissant","alts":["curved croissant"]},{"prompt":"Façonner les croissants","answer":"to shape the croissants","alts":["shape the croissants","shaping"]},{"prompt":"La courbe du croissant","answer":"the curve","alts":["curve"]},{"prompt":"Le kouign-amann","answer":"a kouign-amann","alts":["kouign-amann"]},{"prompt":"La fève (galette)","answer":"a fève","alts":["fève","the charm"]},{"prompt":"La feuille de palmier (forme)","answer":"a palm leaf","alts":["palm leaf"]},{"prompt":"Le cinnamon roll","answer":"a cinnamon roll","alts":["cinnamon roll"]},{"prompt":"La pâte à brioche","answer":"brioche dough"},{"prompt":"La viennoiserie","answer":"breakfast pastries","alts":["viennoiserie","pastries"]},{"prompt":"Le beurre non salé","answer":"unsalted butter"},{"prompt":"Le beurre fondu","answer":"melted butter"},{"prompt":"Le plan de travail","answer":"the work surface","alts":["work surface","the worktop"]},{"prompt":"Le couteau (pour couper la pâte)","answer":"a bench knife","alts":["bench knife","bench scraper"]},{"prompt":"Le pinceau","answer":"a pastry brush","alts":["pastry brush","brush"]},{"prompt":"Badigeonner (de dorure)","answer":"to brush with egg wash","alts":["to brush","brush"]},{"prompt":"Le croissant au beurre pur","answer":"an all-butter croissant","alts":["all-butter croissant"]},{"prompt":"Léger et aéré","answer":"light and airy","alts":["airy","light"]},{"prompt":"Doré après cuisson","answer":"golden brown","alts":["golden"]},{"prompt":"Le croustillant (le son)","answer":"the crunch","alts":["crunch"]},{"prompt":"Le laminoir à main","answer":"a manual sheeter","alts":["manual sheeter"]},{"prompt":"Le congélateur","answer":"the freezer"},{"prompt":"Le pain au chocolat (UK)","answer":"a chocolate croissant","alts":["chocolate croissant"]},{"prompt":"Le croissant surgelé (à cuire)","answer":"a frozen croissant","alts":["frozen croissant"]},{"prompt":"La brioche feuilletée","answer":"laminated brioche"},{"prompt":"Le temps de repos","answer":"resting time","alts":["the resting time"]},{"prompt":"Le froid (essentiel au tourage)","answer":"the cold","alts":["cold"]},{"prompt":"Doré et brillant","answer":"golden and shiny","alts":["shiny and golden"]},{"prompt":"Le couteau à lame courbe","answer":"a curved lame","alts":["curved lame","lame"]},{"prompt":"Le croissant","answer":"a croissant"},{"prompt":"L'oreille d'éléphant (le palmier)","answer":"an elephant ear"},{"prompt":"Le gâteau pithiviers","answer":"a pithiviers"},{"prompt":"La jalousie (feuilleté à fentes)","answer":"a jalousie"},{"prompt":"Le vol-au-vent","answer":"a vol-au-vent"},{"prompt":"La bouchée à la reine","answer":"a bouchée à la reine","alts":["a small vol-au-vent"]},{"prompt":"Le strudel","answer":"a strudel"},{"prompt":"La saucisse feuilletée","answer":"a sausage roll"},{"prompt":"Le feuilletage inversé","answer":"inverse puff pastry"},{"prompt":"Le feuilletage rapide","answer":"rough puff pastry"},{"prompt":"Le tourage à la main","answer":"hand lamination"},{"prompt":"La pousse au froid","answer":"cold proofing","alts":["cold proving"]},{"prompt":"L'armoire d'apprêt","answer":"the prover"},{"prompt":"La recette du croissant","answer":"the croissant recipe"},{"prompt":"La pâte à croissant","answer":"croissant dough"},{"prompt":"La pâte à Danish","answer":"Danish dough"},{"prompt":"La pousse finale","answer":"the final proof","alts":["final proofing"]},{"prompt":"Le four rotatif","answer":"a rotary oven"},{"prompt":"Le four ventilé","answer":"a convection oven"},{"prompt":"Le croissant aux amandes","answer":"an almond croissant"},{"prompt":"Le pain suisse","answer":"a pain suisse"},{"prompt":"La brioche aux pralines","answer":"a praline brioche"},{"prompt":"Le gâteau basque","answer":"a Basque cake"},{"prompt":"Le beurre trop mou","answer":"butter that is too soft","alts":["too-soft butter"]},{"prompt":"La pâte élastique","answer":"elastic dough"},{"prompt":"L'odeur du beurre","answer":"the smell of butter"},{"prompt":"Les couches visibles","answer":"visible layers"},{"prompt":"Le bord rainuré","answer":"a crimped edge"},{"prompt":"La crème pâtissière","answer":"pastry cream","alts":["custard"]},{"prompt":"Le sac en papier","answer":"a paper bag"},{"prompt":"La surgélation","answer":"blast freezing"},{"prompt":"Le pâton","answer":"a dough block"},{"prompt":"Le tourage mécanique","answer":"machine lamination"},{"prompt":"La margarine de tourage","answer":"laminating margarine"},{"prompt":"Le croissant végan","answer":"a vegan croissant"},{"prompt":"La pâte levée feuilletée","answer":"leavened laminated dough"},{"prompt":"La base du triangle","answer":"the wide end"},{"prompt":"La pointe du croissant","answer":"the pointed end"},{"prompt":"Le test du doigt (la pousse)","answer":"the finger test"},{"prompt":"Le sucre perlé","answer":"pearl sugar"}],"polls":[{"question":"Sondage surprise : le vrai croissant se fait avec…","options":["Du pur beurre","De la margarine"]},{"question":"Sondage surprise : le croissant idéal est…","options":["Chaud","Froid"]},{"question":"Sondage surprise : la meilleure viennoiserie ?","options":["Le pain au chocolat","Le pain aux raisins"]},{"question":"Sondage surprise : la galette des rois ?","options":["Frangipane","Aux pommes"]},{"question":"Sondage surprise : le palmier doit être…","options":["Sucré","Salé"]},{"question":"Sondage surprise : l'heure du croissant ?","options":["Le matin","L'après-midi"]},{"question":"Sondage surprise : le kouign-amann ?","options":["J'adore !","Je découvre"]},{"question":"Sondage surprise : le croissant authentique est…","options":["Courbé","Droit"]},{"question":"Sondage surprise : le plus difficile au tourage ?","options":["Le tourage","La cuisson"]},{"question":"Sondage surprise : ta brioche préférée ?","options":["Mousseline","Feuilletée"]},{"question":"Sondage surprise : le Danish idéal ?","options":["À la crème","Aux fruits"]},{"question":"Sondage surprise : tremper le croissant dans le café ?","options":["Oui !","Jamais !"]}]},{"id":"charcuterie","name":"La Charcuterie en anglais","emoji":"🥓","accent":"#c158dc","tagline":"Terrines, saucissons et jambons fins : le vocabulaire du charcutier","qcm":[{"question":"How do you say « le charcutier »?","choices":["The pork butcher","The painter","The plumber","The pilot"],"answer":0,"explain":"Le charcutier = the pork butcher — on garde aussi le mot « charcutier » en anglais !"},{"question":"« La charcuterie » (les produits) is called…","choices":["cold cuts","cold soup","hot dogs only","candy"],"answer":0,"explain":"Cold cuts (US : deli meats)."},{"question":"A wooden plate of assorted sliced charcuterie is…","choices":["a charcuterie board","a chess board","a diving board","a skateboard"],"answer":0,"explain":"Le plateau de charcuterie = a charcuterie board."},{"question":"Pâté is a paste made mainly with…","choices":["meat and liver","fish and rice","milk and sugar","flour and eggs"],"answer":0},{"question":"A pâté baked in a ceramic dish is…","choices":["a terrine","a turbine","a terrarium","a tarpaulin"],"answer":0,"explain":"La terrine = a terrine (même mot !)."},{"question":"Rillettes are pork slowly cooked in…","choices":["its own fat","cold water","orange juice","soy milk"],"answer":0,"explain":"Confit dans sa propre graisse — « rillaud » d’où rillettes."},{"question":"« Le boudin noir » is…","choices":["black pudding","dark bread","black bean","dark beer"],"answer":0,"explain":"Blood sausage en anglais américain."},{"question":"« Le boudin blanc » is…","choices":["white pudding","white bread","white sauce","white fish"],"answer":0},{"question":"A big French dry cured sausage is…","choices":["a saucisson","a sandwich","a sub roll","a soda"],"answer":0,"explain":"Le saucisson sec = a dry (cured) sausage."},{"question":"Saucisson flavoured with garlic is…","choices":["garlic sausage","garlic bread","garlic sauce","garlic powder"],"answer":0},{"question":"Italian salted, rolled pork belly is…","choices":["pancetta","pancake","paneer","parmesan"],"answer":0,"explain":"La pancetta = pancetta."},{"question":"The famous Italian dry-cured ham is…","choices":["prosciutto","provolone","profiterole","prosody"],"answer":0,"explain":"Le jambon cru = prosciutto (en Italie) ou dry-cured ham."},{"question":"A famous Spanish cured ham is…","choices":["Serrano ham","Senior ham","Syrah ham","Sesame ham"],"answer":0,"explain":"Le jambon Serrano = Serrano ham."},{"question":"The most prized Spanish ham comes from…","choices":["Iberian pigs","Icelandic pigs","Irish pigs","Indian pigs"],"answer":0,"explain":"Le jambon ibérique — même les porcs sont ibériques !"},{"question":"A spicy red Spanish sausage is…","choices":["chorizo","churros","chowder","chutney"],"answer":0,"explain":"Le chorizo, coloré au paprika (pimentón)."},{"question":"Mortadella is originally from the city of…","choices":["Bologna","Naples","Milan","Rome"],"answer":0,"explain":"La mortadelle vient de Bologne : on dit « mortadella di Bologna »."},{"question":"Mortadella contains small white cubes of…","choices":["pork fat","chocolate","carrot","cheese"],"answer":0,"explain":"Les cubes de gras = cubes of (pork) fat."},{"question":"Salami is a ___ sausage.","choices":["cured","cooked","canned","candied"],"answer":0,"explain":"Crue, salée et séchée = cured."},{"question":"« Le pâté en croûte » is pâté wrapped in…","choices":["pastry","paper","plastic","pottery"],"answer":0,"explain":"En croûte = in pastry crust."},{"question":"The membrane that holds sausage meat is…","choices":["a casing","a costume","a cushion","a cable"],"answer":0,"explain":"Le boyau = the casing."},{"question":"To preserve meat with salt and dry air is…","choices":["to cure","to care","to curl","to carve"],"answer":0,"explain":"Saler et sécher = to cure (la charcuterie est cured !)."},{"question":"The ageing of cured meat is called…","choices":["curing","crying","crawling","crumbling"],"answer":0,"explain":"L’affinage = curing (ou ageing)."},{"question":"Smoked meat gets its flavour from…","choices":["wood smoke","wood paint","wet grass","wood glue"],"answer":0,"explain":"Fumé au bois = smoked with wood."},{"question":"Meat hung to dry slowly loses…","choices":["wings","weight only","walls","water"],"answer":3,"explain":"Le séchage fait s’évaporer l’eau : la viande se concentre."},{"question":"« La poitrine fumée » is…","choices":["smoked pork bun","smoked pork brain","smoked pork bone","smoked pork belly"],"answer":3,"explain":"Poitrine fumée = smoked pork belly — le bacon !"},{"question":"Small cubes of bacon are…","choices":["ligaments","lockets","lanterns","lardons"],"answer":3,"explain":"Les lardons = lardons (bacon cubes)."},{"question":"« La couenne » is…","choices":["pork roll","pork ring","pork roast","pork rind"],"answer":3,"explain":"La peau du porc = the (pork) rind."},{"question":"Cured in brine means soaked in…","choices":["milk","olive oil","tomato sauce","salted water"],"answer":3,"explain":"La saumure = brine."},{"question":"Vacuum-packed meat is sealed…","choices":["with smoke","with air","with helium","without air"],"answer":3,"explain":"Sous vide = vacuum-packed, sans air."},{"question":"« Trancher finement » means…","choices":["to slice chicken","to slide thickly","to slither northly","to slice thinly"],"answer":3},{"question":"The long thin knife used to slice ham is…","choices":["a hack saw","a ham splitter","a hammer","a ham slicer"],"answer":3,"explain":"Le couteau à jambon = a ham slicer (long slicing knife)."},{"question":"The electric machine that slices ham is…","choices":["a slider","a sliver","a slalom","a slicer"],"answer":3,"explain":"La trancheuse = a (meat) slicer."},{"question":"Ham « au torchon » is cooked…","choices":["in a toaster","in a torch","in a tunnel","in a cloth"],"answer":3,"explain":"Le torchon = the cloth — jambon au torchon !"},{"question":"The jelly around a ham terrine is…","choices":["an aspect","aspirin","a sparkle","aspic"],"answer":3,"explain":"L’aspic = aspic."},{"question":"Cornichons served with charcuterie are…","choices":["pickled peppers","cooked carrots","green beans","pickled gherkins"],"answer":3,"explain":"Le cornichon = pickled gherkin."},{"question":"The classic sauce served with charcuterie is…","choices":["chocolate sauce","ketchup","mayonnaise","mustard"],"answer":3,"explain":"La moutarde — celle de Dijon !"},{"question":"A galantine is meat that is boned, stuffed and…","choices":["deep-fried","burnt","frozen raw","poached"],"answer":3,"explain":"La galantine : désossée, farcie et pochée."},{"question":"« Fromage de tête » (head cheese) contains…","choices":["goat cheese","blue cheese","cream cheese","pork head meat, no cheese"],"answer":3,"explain":"Head cheese : pas de fromage dedans !"},{"question":"« Les rillettes d’oie » come from…","choices":["a crab","a cow","a cod","a goose"],"answer":3,"explain":"L’oie = goose."},{"question":"Prosciutto di Parma must age at least…","choices":["one hour","one day","one week","one year"],"answer":3,"explain":"Vrai : le cahier des charges du Parma impose au moins 12 mois d’affinage."},{"question":"The white film on a dry sausage rind is…","choices":["sugar","floor dust","white paint","good mould"],"answer":3,"explain":"La « fleur » du saucisson = beneficial mould (penicillium)."},{"question":"Whole dry-cured hams age for months in cool, dark…","choices":["freezers","ovens","sunny rooms","cellars"],"answer":3,"explain":"Les saloirs / celliers : cool, dark cellars."},{"question":"Most charcuterie products are served…","choices":["raw with bones","frozen solid","boiling","cold"],"answer":3,"explain":"Froids ! (Certains, comme rillettes et boudin, se réchauffent.)"},{"question":"Andouillette is made with…","choices":["cheddar cheese","chocolate chips","chicken wings","pork chitterlings"],"answer":3,"explain":"Les tripes = chitterlings."},{"question":"A deli counter sells…","choices":["shirts and shoes","books and maps","tools and nails","sliced meats and cheese"],"answer":3,"explain":"Le comptoir charcuterie = the deli counter (US)."},{"question":"Coppa is made from pork…","choices":["leg","belly","neck","liver"],"answer":2,"explain":"Le capocollo : la viande entre tête et épaule."},{"question":"Guanciale is made from the pig's…","choices":["leg","loin","cheek","rind"],"answer":2,"explain":"La joue = the cheek."},{"question":"The classic Roman pasta cooked with guanciale is…","choices":["risotto","bolognese","carbonara","pissaladière"],"answer":2},{"question":"Culatello is the very best part of the…","choices":["shoulder","cheek","ham","back"],"answer":2},{"question":"Finocchiona is a salami flavoured with…","choices":["nutmeg","garlic","fennel","pepper"],"answer":2,"explain":"Le fenouil = fennel."},{"question":"'Nduja, the spreadable spicy sausage, comes from…","choices":["Liguria","Tuscany","Calabria","Sicily"],"answer":2},{"question":"'Nduja gets its heat from…","choices":["mustard","black pepper","chili peppers","garlic"],"answer":2},{"question":"Sobrassada, soft and spreadable, comes from…","choices":["Brittany","the Alps","the Balearic Islands","Poland"],"answer":2},{"question":"Fuet is a thin dry sausage from…","choices":["Bavaria","Normandy","Catalonia","Venice"],"answer":2},{"question":"Morteau sausage comes from the French…","choices":["Mediterranean","Atlantic coast","Jura mountains","Paris basin"],"answer":2},{"question":"Morteau sausage is tied with a…","choices":["ribbon","metal hook","wooden peg","chain"],"answer":2,"explain":"La fameuse « bois d'emme » : a wooden peg."},{"question":"Andouille, the big sausage of the family, comes mainly from…","choices":["Alsace","Provence","Normandy","Corsica"],"answer":2},{"question":"Rosette is a dry sausage shaped like a…","choices":["crescent","star","rose","coil"],"answer":2},{"question":"Bayonne ham comes from…","choices":["Belgium","north-east France","south-west France","Switzerland"],"answer":2},{"question":"Speck, smoked and cured, comes from…","choices":["Poland","Brittany","South Tyrol","Catalonia"],"answer":2,"explain":"Le Tyrol du Sud (Italie du Nord), en allemand « Alto Adige »."},{"question":"Bresaola is made with…","choices":["duck","pork","beef","goose"],"answer":2},{"question":"Landjäger is a firm dry sausage from…","choices":["Spain","the Loire valley","the Alps","Tuscany"],"answer":2},{"question":"Kabanosy are long thin dry sausages from…","choices":["France","Germany","Poland","Italy"],"answer":2},{"question":"Kielbasa is simply the Polish word for…","choices":["bacon","ham","sausage","pâté"],"answer":2},{"question":"Bratwurst is a fresh grilling sausage from…","choices":["Spain","Poland","Germany","France"],"answer":2},{"question":"The frankfurter sausage was invented in…","choices":["Berlin","Vienna","Frankfurt","Zurich"],"answer":2},{"question":"The wiener is named after the city of…","choices":["Milan","Warsaw","Vienna","Lyon"],"answer":2,"explain":"Wien = Vienne en allemand."},{"question":"A hot dog is a sausage served in a…","choices":["tortilla","bun","pancake","baguette"],"answer":1},{"question":"Pâté de campagne is ___ than smooth pâté.","choices":["saltier","coarser","sweeter","softer"],"answer":1},{"question":"A ballotine is meat ___ around a filling.","choices":["fried","rolled","frozen","smoked"],"answer":1},{"question":"A crépinette is a sausage patty wrapped in…","choices":["puff pastry","caul fat","bacon","cabbage"],"answer":1,"explain":"La crépine = the caul fat (le filet qui entoure les intestins)."},{"question":"Curing salt keeps the meat ___ and safe.","choices":["green","pink","black","transparent"],"answer":1},{"question":"Salt draws out moisture and stops ___ from growing.","choices":["mould only","bacteria","yeast","ice"],"answer":1},{"question":"Cold smoking is done at low temperature so the meat does not…","choices":["freeze","cook","shrink","dry"],"answer":1},{"question":"The wood traditionally used for smoking in France is…","choices":["pine","beech","teak","bamboo"],"answer":1,"explain":"Le hêtre = beech wood."},{"question":"Natural casings come from pig or sheep…","choices":["ears","intestines","feet","tails"],"answer":1,"explain":"Les intestins = the intestines (the guts)."},{"question":"Collagen casings are…","choices":["taken from sheep","man-made","edible plastic only","made of paper"],"answer":1},{"question":"Butchers make sausage links by ___ the casing.","choices":["cutting","twisting","folding","gluing"],"answer":1,"explain":"On tourne le boyau entre chaque saucisse : to twist."},{"question":"For perfect ham slices, the slicer blade must be…","choices":["rusty","sharp","wide","dull"],"answer":1},{"question":"A charcuterie board often includes olives, nuts and…","choices":["fresh milk","dried fruit","boiled eggs only","ice cream"],"answer":1},{"question":"In American English, « un cornichon » is a…","choices":["cucumber slice","pickle","olive","caper"],"answer":1},{"question":"The sweet-and-sour condiment from India served with pâté is…","choices":["mayonnaise","chutney","gravy","brine"],"answer":1},{"question":"Gribiche sauce is made with hard-boiled ___ and mustard.","choices":["cream","egg yolks","butter","lard"],"answer":1},{"question":"Rémoulade is mayonnaise flavoured with mustard and…","choices":["chocolate","herbs","honey","garlic only"],"answer":1},{"question":"Merguez originally comes from…","choices":["Italy","North Africa","Germany","Belgium"],"answer":1},{"question":"Merguez gets its red colour and heat from…","choices":["tomato paste","harissa","beetroot juice","saffron"],"answer":1},{"question":"Toulouse sausages are famous in the dish called…","choices":["ratatouille","cassoulet","quiche","bouillabaisse"],"answer":1},{"question":"In France, saucisson is often enjoyed with a glass of…","choices":["milk","red wine","orange juice","sparkling water"],"answer":1},{"question":"The word « charcuterie » comes from French « cuit », meaning…","choices":["cold","cooked","cut","cured"],"answer":1,"explain":"Chair cuite : « cooked flesh » — d'où le nom."},{"question":"« Delicatessen » is shortened to…","choices":["dela","deli","dessen","digi"],"answer":1}],"words":[{"word":"charcuterie","ipa":"/ʃɑːˈkuːtəri/","hint":"« char-cou-teu-RI » : le mot passe tel quel en anglais !"},{"word":"cured","ipa":"/kjʊəd/","hint":"« kyou-eurd » : salé et séché"},{"word":"cold cuts","ipa":"/kəʊld kʌts/","hint":"« kôld katts » : la charcuterie en tranches"},{"word":"pâté","ipa":"/ˈpæteɪ/","hint":"« PA-tèy »"},{"word":"terrine","ipa":"/təˈriːn/","hint":"« teu-RIN »"},{"word":"rillettes","ipa":"/rɪˈlɛts/","hint":"« ri-LETSS » : le S final se prononce"},{"word":"casing","ipa":"/ˈkeɪsɪŋ/","hint":"« KÈY-sine » : le boyau"},{"word":"brine","ipa":"/braɪn/","hint":"« braïne » : la saumure"},{"word":"smoked","ipa":"/sməʊkt/","hint":"« SMÔkt » : fumé"},{"word":"dried","ipa":"/draɪd/","hint":"« draïd » : séché"},{"word":"salted","ipa":"/ˈsɔːltɪd/","hint":"« SÔL-tid » : salé"},{"word":"prosciutto","ipa":"/prəˈʃuːtəʊ/","hint":"« preu-CHOU-tô »"},{"word":"pancetta","ipa":"/pænˈtʃetə/","hint":"« pan-TCHÈ-teu »"},{"word":"chorizo","ipa":"/tʃəˈriːzəʊ/","hint":"« tcheu-RI-zô »"},{"word":"salami","ipa":"/səˈlɑːmi/","hint":"« seu-LA-mi »"},{"word":"mortadella","ipa":"/ˌmɔːtəˈdɛlə/","hint":"« mo-teu-DELL-eu »"},{"word":"black pudding","ipa":"/blæk ˈpʊdɪŋ/","hint":"« blak POU-dine » : le boudin noir"},{"word":"slicing","ipa":"/ˈslaɪsɪŋ/","hint":"« SLAÏ-sine » : le tranchage"},{"word":"slicer","ipa":"/ˈslaɪsə/","hint":"« SLAÏ-seur » : la trancheuse"},{"word":"gherkin","ipa":"/ˈɡɜːkɪn/","hint":"« GŒUR-kin » : le cornichon"},{"word":"mustard","ipa":"/ˈmʌstəd/","hint":"« MASS-teud » : la moutarde"},{"word":"garlic","ipa":"/ˈɡɑːlɪk/","hint":"« GA-lik » : l’ail"},{"word":"pepper","ipa":"/ˈpepə/","hint":"« PÈ-peur » : le poivre"},{"word":"board","ipa":"/bɔːd/","hint":"« bôd » : le plateau"},{"word":"knife","ipa":"/naɪf/","hint":"« naïf » : le F est muet !"},{"word":"platter","ipa":"/ˈplætə/","hint":"« PLAT-teur » : le grand plat"},{"word":"flavour","ipa":"/ˈfleɪvə/","hint":"« FLÈY-veur » : la saveur"},{"word":"firm","ipa":"/fɜːm/","hint":"« fœurm » : ferme"},{"word":"salty","ipa":"/ˈsɔːlti/","hint":"« SÔL-ti » : salé (le goût)"},{"word":"tasty","ipa":"/ˈteɪsti/","hint":"« TÈYSS-ti » : savoureux"},{"word":"delicatessen","ipa":"/ˌdelɪkəˈtɛsən/","hint":"« del-li-keu-TESS-en » : l’épicerie fine"},{"word":"deli","ipa":"/ˈdeli/","hint":"« DEL-li » : le comptoir charcuterie (US)"},{"word":"spiced","ipa":"/spaɪst/","hint":"« spaïst » : épicé"},{"word":"nutmeg","ipa":"/ˈnʌtɡəɡ/","hint":"« NAT-gat » : la muscade"},{"word":"thyme","ipa":"/taɪm/","hint":"« taïme » : le H est muet, le thym"},{"word":"bay leaf","ipa":"/ˈbeɪ liːf/","hint":"« bèy liif » : la feuille de laurier"},{"word":"'nduja","ipa":"/ˈnuːdʒə/","hint":"« NOUN-djou » : le piment spreadable calabrais"},{"word":"coppa","ipa":"/ˈkɒpə/","hint":"« KO-pa » : l'échine séchée italienne"},{"word":"guanciale","ipa":"/ɡwənˈtʃɑːleɪ/","hint":"« ghouan-TCHA-lé » : la joue de porc"},{"word":"culatello","ipa":"/ˌkuːləˈtɛloʊ/","hint":"« kou-la-TEL-lo » : le cœur du jambon de Parme"},{"word":"fennel","ipa":"/ˈfenl/","hint":"« FEN-el » : le fenouil"},{"word":"chili","ipa":"/ˈtʃɪli/","hint":"« TCHI-li » : le piment"},{"word":"spreadable","ipa":"/ˈspredəbl/","hint":"« SPRED-eu-bl » : à tartiner"},{"word":"bresaola","ipa":"/brɪˈzaʊlə/","hint":"« bre-Zaou-la » : le bœuf séché italien"},{"word":"speck","ipa":"/spek/","hint":"« spek » : le jambon fumé du Tyrol"},{"word":"frankfurter","ipa":"/ˈfræŋkfərtər/","hint":"« FRAN-ke-four-teur » : la saucisse de Francfort"},{"word":"wiener","ipa":"/ˈwiːnər/","hint":"« WI-neur » : la viennoise"},{"word":"hot dog","ipa":"/ˈhɒt dɒɡ/","hint":"« HOT DOG » : la saucisse dans le pain"},{"word":"kielbasa","ipa":"/kɪlˈbɑːsə/","hint":"« kil-BA-sa » : la saucisse polonaise"},{"word":"bratwurst","ipa":"/ˈbrɑːtwɜːrst/","hint":"« BRAAT-vourst » : la saucisse allemande à griller"},{"word":"merguez","ipa":"/mərˈɡɛz/","hint":"« mer-GUEZZ » : mot français pour la saucisse nord-africaine"},{"word":"cassoulet","ipa":"/ˈkæsuːleɪ/","hint":"« KASS-ou-lè » : le plat au confit et saucisses"},{"word":"chutney","ipa":"/ˈtʃʌtni/","hint":"« TCHAT-ni » : le condiment sucré-acide"},{"word":"pickle","ipa":"/ˈpɪkl/","hint":"« PI-kl » : le cornichon (US)"},{"word":"rémoulade","ipa":"/ˈreɪmuleɪd/","hint":"« RAY-mou-lade » : la sauce rémoulade"},{"word":"mayonnaise","ipa":"/ˌmeɪəˈneɪz/","hint":"« MAY-o-naise » : la mayonnaise"},{"word":"parsley","ipa":"/ˈpɑːrsli/","hint":"« PAR-sli » : le persil"},{"word":"caul fat","ipa":"/kɔːl fæt/","hint":"« KOL FAT » : la crépine"},{"word":"curing salt","ipa":"/ˈkjʊərɪŋ sɔːlt/","hint":"« KYOUR-ing SORT » : le sel de salaison"},{"word":"sun-dried tomato","ipa":"/ˈsʌndraɪd ˈtɒmɑːtəʊ/","hint":"« san-DRAÏD te-MA-to » : la tomate séchée"}],"rapids":[{"prompt":"Le charcutier","answer":"the pork butcher","alts":["pork butcher","charcutier"]},{"prompt":"La charcuterie (les produits)","answer":"cold cuts","alts":["deli meats","charcuterie"]},{"prompt":"Le plateau de charcuterie","answer":"a charcuterie board","alts":["charcuterie board"]},{"prompt":"Le pâté","answer":"pâté","alts":["pate"]},{"prompt":"La terrine","answer":"a terrine","alts":["terrine"]},{"prompt":"Les rillettes","answer":"rillettes"},{"prompt":"Le boudin noir","answer":"black pudding","alts":["blood pudding","blood sausage"]},{"prompt":"Le boudin blanc","answer":"white pudding"},{"prompt":"Le saucisson (sec)","answer":"a dry sausage","alts":["dry sausage","cured sausage","saucisson"]},{"prompt":"Le saucisson à l’ail","answer":"garlic sausage"},{"prompt":"La pancetta","answer":"pancetta"},{"prompt":"Le jambon de Parme","answer":"prosciutto","alts":["Parma ham"]},{"prompt":"Le chorizo","answer":"chorizo"},{"prompt":"La mortadelle","answer":"mortadella"},{"prompt":"Le boyau","answer":"the casing","alts":["casing"]},{"prompt":"La saumure","answer":"brine","alts":["the brine"]},{"prompt":"Fumé","answer":"smoked"},{"prompt":"Séché","answer":"dried"},{"prompt":"Salé","answer":"salted"},{"prompt":"Saler","answer":"to salt","alts":["salt"]},{"prompt":"Sécher","answer":"to dry","alts":["dry"]},{"prompt":"Le séchage","answer":"drying"},{"prompt":"L’affinage","answer":"curing","alts":["ageing","aging"]},{"prompt":"La poitrine fumée","answer":"smoked pork belly","alts":["bacon"]},{"prompt":"Les lardons","answer":"lardons","alts":["bacon cubes","bacon bits"]},{"prompt":"La couenne","answer":"pork rind","alts":["the rind"]},{"prompt":"Le jambon blanc","answer":"cooked ham"},{"prompt":"Le jambon cru","answer":"dry-cured ham","alts":["raw ham","prosciutto"]},{"prompt":"Le jambon au torchon","answer":"cloth-wrapped ham","alts":["ham cooked in a cloth"]},{"prompt":"L’aspic","answer":"aspic"},{"prompt":"Le fromage de tête","answer":"head cheese","alts":["brawn"]},{"prompt":"La galantine","answer":"galantine"},{"prompt":"Le pâté en croûte","answer":"pâté in pastry crust","alts":["pâté en croûte"]},{"prompt":"Le cornichon","answer":"a pickled gherkin","alts":["gherkin","pickle"]},{"prompt":"La moutarde","answer":"mustard"},{"prompt":"Les oignons grelots","answer":"pearl onions","alts":["pickled onions"]},{"prompt":"Le couteau à jambon","answer":"a ham slicer","alts":["ham knife","slicing knife"]},{"prompt":"La trancheuse","answer":"the slicer","alts":["meat slicer","a slicer"]},{"prompt":"Trancher finement","answer":"to slice thinly","alts":["slice thinly"]},{"prompt":"Une tranche de jambon","answer":"a slice of ham","alts":["ham slice"]},{"prompt":"Une tranche de saucisson","answer":"a slice of dry sausage","alts":["a slice of salami"]},{"prompt":"L’oie","answer":"goose"},{"prompt":"Le magret (de canard)","answer":"duck breast","alts":["magret"]},{"prompt":"Le confit (de canard)","answer":"duck confit","alts":["confit"]},{"prompt":"La graisse de porc","answer":"pork fat","alts":["fat"]},{"prompt":"Le saindoux","answer":"lard"},{"prompt":"Le gésier","answer":"gizzard"},{"prompt":"La planche de service","answer":"the platter","alts":["platter","serving board"]},{"prompt":"L’épicerie fine","answer":"delicatessen","alts":["deli"]},{"prompt":"Le comptoir charcuterie","answer":"the deli counter","alts":["deli counter"]},{"prompt":"Sous vide","answer":"vacuum-packed","alts":["vacuum packed","vacuum-sealed"]},{"prompt":"La viande séchée","answer":"cured meat","alts":["dried meat"]},{"prompt":"Le jambon fumé","answer":"smoked ham"},{"prompt":"La saucisse de Toulouse","answer":"a Toulouse sausage","alts":["Toulouse sausage"]},{"prompt":"La merguez","answer":"a merguez","alts":["merguez"]},{"prompt":"La viande des Grisons","answer":"air-dried beef","alts":["Grisons meat","bresaola"]},{"prompt":"La bresaola","answer":"bresaola"},{"prompt":"Le lard","answer":"bacon","alts":["lard"]},{"prompt":"Le jambon Serrano","answer":"Serrano ham"},{"prompt":"Le jambon ibérique","answer":"Iberian ham"},{"prompt":"La coppa","answer":"coppa"},{"prompt":"Le capocollo","answer":"capocollo","alts":["coppa"]},{"prompt":"Le guanciale","answer":"guanciale"},{"prompt":"Le culatello","answer":"culatello"},{"prompt":"La finocchiona","answer":"finocchiona","alts":["fennel salami"]},{"prompt":"L''nduja","answer":"'nduja"},{"prompt":"La sobrassada","answer":"sobrassada"},{"prompt":"Le fuet","answer":"fuet"},{"prompt":"La saucisse de Morteau","answer":"a Morteau sausage"},{"prompt":"La saucisse de Montbéliard","answer":"a Montbéliard sausage"},{"prompt":"L'andouille","answer":"andouille"},{"prompt":"La rosette","answer":"a rosette","alts":["a rose-shaped dry sausage"]},{"prompt":"Le jambon de Bayonne","answer":"Bayonne ham"},{"prompt":"Le speck","answer":"speck"},{"prompt":"Le landjäger","answer":"a landjäger"},{"prompt":"Les kabanosy","answer":"kabanosy"},{"prompt":"La kielbasa","answer":"kielbasa","alts":["a kielbasa"]},{"prompt":"La bratwurst","answer":"a bratwurst"},{"prompt":"Le frankfurter","answer":"a frankfurter"},{"prompt":"Le wiener","answer":"a wiener"},{"prompt":"Le hot dog","answer":"a hot dog"},{"prompt":"Le pâté de campagne","answer":"country pâté"},{"prompt":"La ballotine","answer":"a ballotine"},{"prompt":"La crépinette","answer":"a crépinette"},{"prompt":"La crépine","answer":"caul fat"},{"prompt":"Le sel nitrité","answer":"curing salt"},{"prompt":"Le bois de hêtre","answer":"beech wood"},{"prompt":"Le boyau naturel","answer":"a natural casing"},{"prompt":"Le boyau de collagène","answer":"a collagen casing"},{"prompt":"Le maillon (de saucisse)","answer":"a sausage link"},{"prompt":"Le chutney","answer":"chutney"},{"prompt":"La sauce gribiche","answer":"gribiche sauce"},{"prompt":"La rémoulade","answer":"rémoulade"},{"prompt":"La mayonnaise","answer":"mayonnaise"},{"prompt":"Le persil","answer":"parsley"},{"prompt":"Le jambon persillé","answer":"parsley ham","alts":["jambon persillé","ham in parsley aspic"]},{"prompt":"Le cassoulet","answer":"cassoulet"},{"prompt":"Le melon","answer":"a melon"},{"prompt":"La tomate séchée","answer":"a sun-dried tomato"},{"prompt":"Les olives","answer":"olives"},{"prompt":"Le magret séché","answer":"dried duck breast"},{"prompt":"Les figues séchées","answer":"dried figs"}],"polls":[{"question":"Sondage surprise : la star de l'apéro ?","options":["Le saucisson","Le chorizo"]},{"question":"Sondage surprise : ton jambon préféré ?","options":["Blanc","Cru"]},{"question":"Sondage surprise : le plateau de charcuterie ?","options":["À partager","Pour moi tout seul !"]},{"question":"Sondage surprise : ta moutarde ?","options":["Forte","Douce"]},{"question":"Sondage surprise : les cornichons ?","options":["Oui !","Non"]},{"question":"Sondage surprise : le pâté idéal ?","options":["De campagne","En mousse"]},{"question":"Sondage surprise : les rillettes ?","options":["De porc","D'oie"]},{"question":"Sondage surprise : la charcuterie se mange…","options":["Avec du pain","Sans pain"]},{"question":"Sondage surprise : la merguez parfaite ?","options":["Grillée","Poêlée"]},{"question":"Sondage surprise : l'heure de la charcuterie ?","options":["L'apéro","Le repas"]},{"question":"Sondage surprise : le saucisson préféré ?","options":["La rosette","À l'ail"]},{"question":"Sondage surprise : la portion de charcuterie ?","options":["Un peu","Beaucoup !"]}]}];
+
+/* ===== Règles (identiques au moteur réel engine.ts) ===== */
+const QCM_DURATION = 20000, DUEL_BUZZ_MS = 15000, STEAL_WINDOW_MS = 60000;
+const FINALE_BUZZ_MS = 10000, FINALE_QUESTIONS = 6;
+const STEAL_CARDS = 4, STEAL_DIVISOR = 4, STEAL_MAX = 200, STEAL_MIN_VICTIM = 10;
+const STEAL_WINDOWS = ['1/4 — après les QCM', '2/4 — après les duels', '3/4 — après la prononciation', '4/4 — avant la grande finale'];
+const AVATARS = ['🐼','🦊','🦄','🐸','🐵','🐯','🐨','🐷','🦉','🐙','🦖','🐝','🐬','🐧'];
+const FAST = new URLSearchParams(location.search).has('fast');
+const BOT_DELAY = FAST ? 0.12 : 1;
+
+/* ===== État global ===== */
+const S = { phase: 'home', role: null, theme: null, code: null, players: [], botsEnabled: false,
+  deck: null, qi: 0, stealWin: 0, duelNo: 0, duel: null, pron: null, poll: null,
+  finale: null, winner: null, lastGains: [], log: [], qStart: 0, stealStart: 0 };
+let P = null;      // vue reçue par un onglet candidat
+let ME = null;     // session candidat {cid, code, name, av}
+let ROLE = 'home'; // 'home' | 'host' | 'player'
+let timers = [];
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const later = (fn, ms) => { timers.push(setTimeout(fn, Math.max(60, ms * BOT_DELAY))); };
+
+/* ===== Réseau local (BroadcastChannel + repli localStorage) ===== */
+const myTag = 't' + Math.random().toString(36).slice(2, 9);
+let bc = null, seq = 0;
+const myCode = () => (ROLE === 'host' ? S.code : ME && ME.code);
+function netInit(code) {
+  try { bc = new BroadcastChannel('qs-' + code); bc.onmessage = (e) => handleMsg(e.data); } catch (e) { bc = null; }
+}
+function netSend(m) {
+  m._from = myTag; m._seq = ++seq; m.code = m.code || myCode();
+  if (bc) try { bc.postMessage(m); } catch (e) {}
+  try {
+    const k = 'qsmsg-' + m.code + '-' + Date.now() + '-' + m._seq;
+    localStorage.setItem(k, JSON.stringify(m));
+    setTimeout(() => { try { localStorage.removeItem(k); } catch (e) {} }, 4000);
+  } catch (e) {}
+}
+window.addEventListener('storage', (e) => {
+  if (e.key && e.key.startsWith('qsmsg-') && e.newValue) { try { handleMsg(JSON.parse(e.newValue)); } catch (err) {} }
+});
+function handleMsg(m) {
+  if (!m || m._from === myTag || m.code !== myCode()) return;
+  if (ROLE === 'host') {
+    if (m.t === 'join') joinPlayer(m.cid, m.name, m.av);
+    else if (m.t === 'action') applyAction(m.cid, m.act);
+  } else if (ROLE === 'player') {
+    if (m.t === 'state') { P = m.view; render(); }
+  }
+}
+function broadcast() {
+  if (ROLE !== 'host') return;
+  const view = buildView();
+  netSend({ t: 'state', code: S.code, view });
+  try { localStorage.setItem('qs-host-snap', JSON.stringify({ code: S.code, themeId: S.theme.id, snap: S })); } catch (e) {}
+}
+
+/* ===== Utilitaires ===== */
+const $ = (s) => document.querySelector(s);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(msg, type = 'info', ms = 3800) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type; t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), ms);
+  if (ROLE === 'host') { S.log.push({ id: myTag + '-' + seq + '-' + S.log.length, msg, type }); if (S.log.length > 8) S.log.shift(); broadcast(); }
+}
+const say = (msg, type) => toast(msg, type);
+const byId = (id) => S.players.find((p) => p.id === id);
+const byCid = (cid) => S.players.find((p) => p.cid === cid);
+const sortedPlayers = () => S.players.slice().sort((a, b) => b.score - a.score);
+
+/* ===== Rôles / écran d'accueil ===== */
+function backHome() {
+  clearTimers();
+  if (ROLE === 'host') { netSend({ t: 'state', code: S.code, view: { phase: 'closed' } }); try { localStorage.removeItem('qs-host-snap'); } catch (e) {} }
+  ROLE = 'home'; P = null; ME = null; bc = null; render();
+}
+function becomeHost() {
+  ROLE = 'host'; clearTimers(); S.phase = 'themes'; S.players = []; S.theme = null; S.code = null;
+  render();
+}
+function becomePlayer() {
+  ROLE = 'player'; ME = null; P = null; render();
+}
+
+/* ===== Host : salon ===== */
+function pickTheme(id) {
+  S.theme = DATA.find((t) => t.id === id);
+  S.code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+  S.phase = 'lobby'; S.players = []; S.botsEnabled = false;
+  netInit(S.code); broadcast(); render();
+  toast(`Salle ${S.code} ouverte — les onglets candidats peuvent rejoindre avec ce code.`);
+  toggleBots(true);
+}
+function toggleBots(on) {
+  S.botsEnabled = !!on;
+  const names = ['Léa', 'Marco', 'Sofia'];
+  if (S.botsEnabled) {
+    ['🐼', '🦊', '🦄'].forEach((av, i) => {
+      if (!S.players.some((p) => p.bot && p.name === names[i]))
+        S.players.push({ id: 'b' + i, cid: null, name: names[i], av, skill: [0.8, 0.68, 0.55][i], score: 0, cards: STEAL_CARDS, bot: true });
+    });
+  } else S.players = S.players.filter((p) => !p.bot);
+  broadcast(); render();
+}
+function joinPlayer(cid, name, av) {
+  if (!cid) return;
+  const ex = byCid(cid);
+  if (ex) { ex.name = (name || ex.name).slice(0, 14); ex.av = av || ex.av; }
+  else {
+    if (S.players.filter((p) => !p.bot).length >= 14) return;
+    S.players.push({ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 99), cid, name: (name || 'Candidat').slice(0, 14), av: av || '🐧', score: 0, cards: STEAL_CARDS, bot: false });
+  }
+  broadcast(); render();
+  toast(`👋 ${name} a rejoint la salle !`, 'good', 2500);
+}
+
+/* ===== Host : démarrage et QCM ===== */
+const usedKey = (themeId, kind) => 'qs-used-' + themeId + '-' + kind;
+function drawNoRepeat(pool, n, themeId, kind) {
+  let used = [];
+  try { used = JSON.parse(localStorage.getItem(usedKey(themeId, kind)) || '[]'); } catch (e) { used = []; }
+  used = used.filter((i) => Number.isInteger(i) && i >= 0 && i < pool.length);
+  let avail = [];
+  for (let i = 0; i < pool.length; i++) if (!used.includes(i)) avail.push(i);
+  if (avail.length < n) { used = []; avail = []; for (let i = 0; i < pool.length; i++) avail.push(i); }
+  const pick = shuffle(avail).slice(0, n);
+  try { localStorage.setItem(usedKey(themeId, kind), JSON.stringify(used.concat(pick))); } catch (e) {}
+  return pick.map((i) => pool[i]);
+}
+// Mélange les 4 choix de chaque question à chaque partie : la bonne réponse n'est jamais toujours au même endroit.
+const shuffleChoices = (q) => { const a = q.choices[q.answer]; const cs = shuffle(q.choices); return { question: q.question, choices: cs, answer: cs.indexOf(a), explain: q.explain }; };
+function startShow() {
+  const t = S.theme;
+  const rapids = drawNoRepeat(t.rapids, 8, t.id, 'rapids');
+  S.deck = {
+    qcm: drawNoRepeat(t.qcm, 15, t.id, 'qcm').map(shuffleChoices),
+    words: drawNoRepeat(t.words, 12, t.id, 'words'),
+    duels: rapids.slice(0, 2),
+    finale: rapids.slice(2, 8),
+    poll: drawNoRepeat(t.polls, 1, t.id, 'polls')[0],
+  };
+  S.qi = 0; S.stealWin = 0; S.duelNo = 0; S.winner = null; S.stealStart = 0;
+  S.players.forEach((p) => { p.score = 0; p.cards = STEAL_CARDS; p.stoleThisWindow = false; });
+  S.phase = 'qcm';
+  toast('🎬 Le spectacle commence ! QCM en simultané : 15 questions.', 'vol');
+  startQcm();
+}
+function startQcm() {
+  clearTimers();
+  S.phase = 'qcm'; S.qStart = Date.now();
+  S.players.forEach((p) => { p.answer = null; });
+  broadcast(); render();
+  const qs = S.deck.qcm[S.qi];
+  timers.push(setTimeout(() => { if (S.phase === 'qcm') revealQcm(); }, QCM_DURATION));
+  S.players.filter((p) => p.bot).forEach((p) => {
+    later(() => {
+      if (S.phase !== 'qcm' || p.answer) return;
+      const spent = Math.min(QCM_DURATION, (Date.now() - S.qStart) + Math.random() * 3000);
+      const ok = Math.random() < p.skill;
+      p.answer = { choice: ok ? qs.answer : (qs.answer + 1 + Math.floor(Math.random() * 3)) % 4, spent };
+      if (S.players.every((x) => x.answer)) revealQcm(); else { broadcast(); render(); }
+    }, 1500 + Math.random() * 5500);
+  });
+}
+function applyAction(cid, act) {
+  if (!act) return;
+  if (act.a === 'answer') {
+    const p = byCid(cid);
+    if (S.phase === 'qcm' && p && !p.answer && act.c >= 0 && act.c < 4) {
+      p.answer = { choice: act.c, spent: Date.now() - S.qStart };
+      if (S.players.every((x) => x.answer)) revealQcm(); else { broadcast(); render(); }
+    }
+  } else if (act.a === 'buzz') {
+    const p = byCid(cid);
+    if (S.phase === 'duel_buzz' && S.duel && !S.duel.buzzer && p && (p === S.duel.a || p === S.duel.b)) {
+      S.duel.buzzer = p; S.phase = 'duel_judge';
+      toast(`⚡ ${p.av} ${p.name} buzze le premier !`); broadcast(); render();
+    } else if (S.phase === 'finale_buzz' && S.finale && !S.finale.buzzer && p && (p === S.finale.a || p === S.finale.b)) {
+      S.finale.buzzer = p; S.phase = 'finale_judge';
+      toast(`⚡ ${p.av} ${p.name} buzze le premier !`); broadcast(); render();
+    }
+  } else if (act.a === 'steal') {
+    const p = byCid(cid), v = byId(act.victim);
+    if (S.phase === 'steal' && p && v) doSteal(p, v);
+  } else if (act.a === 'vote') {
+    const p = byCid(cid);
+    if (S.phase === 'poll' && p && S.poll.votes[p.id] === undefined && (act.i === 0 || act.i === 1)) {
+      S.poll.votes[p.id] = act.i; broadcast(); render();
+      if (Object.keys(S.poll.votes).length === S.players.length) pollResult();
+    }
+  }
+}
+function revealQcm() {
+  clearTimers();
+  const q = S.deck.qcm[S.qi];
+  S.lastGains = [];
+  S.players.forEach((p) => {
+    if (!p.answer) { S.lastGains.push({ id: p.id, name: p.name, av: p.av, ok: false, delta: 0, answered: false }); return; }
+    const ok = p.answer.choice === q.answer;
+    const bonus = ok ? Math.max(0, Math.round(100 * (1 - Math.min(1, p.answer.spent / QCM_DURATION)))) : 0;
+    const delta = ok ? 100 + bonus : 0;
+    p.score += delta;
+    S.lastGains.push({ id: p.id, name: p.name, av: p.av, ok, delta, answered: true, bonus });
+  });
+  S.phase = 'reveal';
+  const best = S.lastGains.filter((g) => g.ok).sort((a, b) => b.delta - a.delta)[0];
+  if (best) say(`✅ ${best.av} ${best.name} marque +${best.delta} pts (bonus de rapidité +${best.bonus}) !`, 'good');
+  else if (S.players.every((p) => p.answer)) say('❌ Personne n\'a trouvé la bonne réponse.', 'bad');
+  broadcast(); render();
+}
+function nextAfterQcm() { S.qi++; S.qi < 15 ? startQcm() : openSteal(1); }
+
+/* ===== Host : fenêtres de cartes Vol ===== */
+function openSteal(w) {
+  clearTimers();
+  S.phase = 'steal'; S.stealWin = w; S.plays = [];
+  S.stealStart = Date.now();
+  S.players.forEach((p) => p.stoleThisWindow = false);
+  toast(`🃏 FENÊTRE ${w}/4 ouverte — « ${STEAL_WINDOWS[w - 1]} » !`, 'vol');
+  timers.push(setTimeout(() => { if (S.phase === 'steal') closeSteal(true); }, STEAL_WINDOW_MS));
+  S.players.filter((p) => p.bot && p.cards > 0).forEach((p) => {
+    later(() => {
+      if (S.phase !== 'steal' || p.stoleThisWindow) return;
+      const victims = S.players.filter((x) => x !== p && x.score >= STEAL_MIN_VICTIM);
+      if (!victims.length || Math.random() > 0.85) return;
+      doSteal(p, victims.sort((a, b) => b.score - a.score)[0]);
+    }, 4000 + Math.random() * 22000);
+  });
+  broadcast(); render();
+}
+function doSteal(thief, victim) {
+  if (thief.cards <= 0 || thief.stoleThisWindow) return;
+  if (victim.score < STEAL_MIN_VICTIM) return;
+  const amount = Math.min(STEAL_MAX, Math.floor(victim.score / STEAL_DIVISOR));
+  if (amount <= 0) return;
+  victim.score -= amount; thief.score += amount;
+  thief.cards--; thief.stoleThisWindow = true;
+  S.plays = S.plays || [];
+  S.plays.push({ tn: thief.name, ta: thief.av, vn: victim.name, va: victim.av, amount });
+  toast(`🃏 ${thief.av} ${thief.name} vole ${amount} pts à ${victim.av} ${victim.name} !`, 'vol');
+  broadcast(); if (S.phase === 'steal') render();
+}
+function closeSteal(auto) {
+  clearTimers();
+  if (S.stealWin === 1) { S.phase = 'duel_select'; broadcast(); render(); }
+  else if (S.stealWin === 2) { openPron(); }
+  else if (S.stealWin === 3) { openPoll(); }
+  else { finaleIntro(); }
+  if (auto) toast('⏱️ Fenêtre fermée automatiquement.', 'info', 2200);
+}
+
+/* ===== Host : duels de buzz ===== */
+function startDuel() {
+  clearTimers();
+  const pool = shuffle(S.players).slice(0, 2);
+  S.duel = { a: pool[0], b: pool[1], item: S.deck.duels[S.duelNo], buzzer: null, buzzStart: Date.now() };
+  S.phase = 'duel_buzz';
+  toast(`⚡ DUEL ${S.duelNo + 1}/2 : ${pool[0].av} ${pool[0].name} vs ${pool[1].av} ${pool[1].name} !`);
+  broadcast(); render();
+  pool.forEach((p) => {
+    if (!p.bot) return;
+    later(() => {
+      if (S.phase !== 'duel_buzz' || S.duel.buzzer) return;
+      if (Math.random() < 0.75) { S.duel.buzzer = p; S.phase = 'duel_judge'; toast(`⚡ ${p.av} ${p.name} buzze le premier !`); broadcast(); render(); }
+    }, 2000 + Math.random() * 9000);
+  });
+  timers.push(setTimeout(() => { if (S.phase === 'duel_buzz' && !S.duel.buzzer) { toast('🤫 Personne n\'a osé buzzer — question ratée !', 'bad'); S.phase = 'duel_after'; broadcast(); render(); } }, DUEL_BUZZ_MS));
+}
+function judgeDuel(verdict) {
+  if (S.phase !== 'duel_judge' || !S.duel.buzzer) return;
+  const b = S.duel.buzzer;
+  if (verdict === 'good') { b.score += 300; toast(`✅ +300 pts pour ${b.name} !`, 'good'); }
+  else { b.score = Math.max(0, b.score - 100); toast(`❌ -100 pts pour ${b.name}`, 'bad'); }
+  S.phase = 'duel_after'; broadcast(); render();
+}
+function afterDuel() {
+  S.duelNo++;
+  S.duelNo < 2 ? startDuel() : openSteal(2);
+}
+</script>
+<script>
+'use strict';
+/* ===== Host : prononciation ===== */
+function openPron() {
+  S.phase = 'pron'; S.pron = { wi: 0 };
+  startWord();
+}
+function startWord() {
+  clearTimers();
+  const bots = S.players.filter((p) => p.bot);
+  const pool = bots.length ? bots : S.players;
+  S.pron.speaker = pool[S.pron.wi % pool.length];
+  S.phase = 'pron_wait';
+  broadcast(); render();
+  later(() => { if (S.phase === 'pron_wait') { S.phase = 'pron_judge'; broadcast(); render(); } }, 2500 + Math.random() * 2500);
+}
+function speakWord() {
+  try {
+    const u = new SpeechSynthesisUtterance(S.deck.words[S.pron.wi].word);
+    u.lang = 'en-US'; u.rate = 0.82;
+    const v = speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith('en'));
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) { toast('🔊 Voix indisponible sur ce navigateur.', 'info'); }
+}
+function judgePron(verdict) {
+  const sp = S.pron.speaker;
+  const delta = verdict === 'parfait' ? 200 : verdict === 'presque' ? 100 : 0;
+  sp.score += delta;
+  if (delta > 0) toast(`${verdict === 'parfait' ? '🌟' : '😊'} +${delta} pts pour ${sp.av} ${sp.name} !`, 'good');
+  else toast(`❌ Raté pour ${sp.name} — 0 pt.`, 'bad');
+  nextWord();
+}
+function nextWord() {
+  clearTimers();
+  S.pron.wi++;
+  S.pron.wi < 12 ? startWord() : openSteal(3);
+}
+
+/* ===== Host : sondage surprise ===== */
+function openPoll() {
+  S.phase = 'poll';
+  S.poll = { votes: {} };
+  toast('📊 SONDAGE SURPRISE — les candidats votent en secret !');
+  broadcast(); render();
+  S.players.filter((p) => p.bot).forEach((p) => {
+    later(() => {
+      if (S.phase !== 'poll' || S.poll.votes[p.id] !== undefined) return;
+      S.poll.votes[p.id] = Math.random() < 0.5 ? 0 : 1;
+      broadcast(); render();
+    }, 1500 + Math.random() * 6000);
+  });
+}
+function pollResult() {
+  if (S.phase !== 'poll') return;
+  const counts = [0, 0];
+  Object.values(S.poll.votes).forEach((v) => counts[v]++);
+  const max = Math.max(...counts);
+  S.poll.counts = counts; S.poll.winners = [];
+  S.players.forEach((p) => {
+    if (S.poll.votes[p.id] !== undefined && max > 0 && counts[S.poll.votes[p.id]] === max) { p.score += 50; S.poll.winners.push(p.id); }
+  });
+  S.phase = 'poll_result';
+  say(`📊 Résultat : ${counts[0]} voix / ${counts[1]} voix — les électeurs de la majorité gagnent +50 pts !`, 'good');
+  broadcast(); render();
+}
+function afterPoll() { openSteal(4); }
+
+/* ===== Host : grande finale ===== */
+function finaleIntro() {
+  clearTimers();
+  const top = sortedPlayers().slice(0, 2);
+  S.finale = { a: top[0], b: top[1], qi: 0, buzzer: null };
+  S.phase = 'finale_intro';
+  toast('👑 LA GRANDE FINALE : les 2 premiers du classement s\'affrontent !', 'vol');
+  broadcast(); render();
+}
+function finaleStart() {
+  S.phase = 'finale_buzz'; S.finale.buzzer = null;
+  S.finale.buzzStart = Date.now();
+  toast(`🎙️ Question ${S.finale.qi + 1}/${FINALE_QUESTIONS} — buzz !`);
+  broadcast(); render();
+  [S.finale.a, S.finale.b].forEach((p) => {
+    if (!p.bot) return;
+    later(() => {
+      if (S.phase !== 'finale_buzz' || S.finale.buzzer) return;
+      S.finale.buzzer = p; S.phase = 'finale_judge';
+      toast(`⚡ ${p.av} ${p.name} buzze le premier !`); broadcast(); render();
+    }, 1500 + Math.random() * 6500);
+  });
+  timers.push(setTimeout(() => {
+    if (S.phase === 'finale_buzz' && !S.finale.buzzer) { toast('🤫 Aucun buzz — on passe !', 'bad'); finaleAfter(); }
+  }, FINALE_BUZZ_MS));
+}
+function finaleJudge(verdict) {
+  const b = S.finale.buzzer;
+  if (verdict === 'good') { b.score += 400; toast(`✅ +400 pts pour ${b.name} !`, 'good'); }
+  else { b.score = Math.max(0, b.score - 200); toast(`❌ -200 pts pour ${b.name}`, 'bad'); }
+  finaleAfter();
+}
+function finaleAfter() {
+  clearTimers();
+  S.finale.qi++;
+  if (S.finale.qi >= FINALE_QUESTIONS) { S.phase = 'winner'; declareWinner(); }
+  else finaleStart();
+}
+function declareWinner() {
+  const s = sortedPlayers();
+  S.winner = s[0];
+  toast(`🏆 ${S.winner.av} ${S.winner.name} remporte le show !`, 'vol', 6000);
+  broadcast(); render();
+}
+function replay() {
+  S.players.forEach((p) => { p.score = 0; p.cards = STEAL_CARDS; });
+  toast('🔄 Remise à zéro — nouveau tirage de questions !', 'vol');
+  startShow();
+}
+function changeTheme() { S.winner = null; S.phase = 'themes'; broadcast(); render(); }
+
+/* ===== Vue envoyée aux candidats (sans les réponses !) ===== */
+function buildView() {
+  const q = S.deck && S.deck.qcm[S.qi];
+  const v = {
+    phase: S.phase, code: S.code, themeName: S.theme && S.theme.name,
+    players: S.players.map((p) => ({ id: p.id, cid: p.cid, name: p.name, av: p.av, score: p.score, cards: p.cards,
+      played: !!p.stoleThisWindow, ans: p.answer ? p.answer.choice : null, voted: S.poll && S.poll.votes ? S.poll.votes[p.id] !== undefined : false })),
+    log: S.log.slice(-5), qEnd: S.phase === 'qcm' ? S.qStart + QCM_DURATION : 0,
+    stealEnd: S.phase === 'steal' ? S.stealStart + STEAL_WINDOW_MS : 0,
+    duelEnd: S.phase === 'duel_buzz' && S.duel ? S.duel.buzzStart + DUEL_BUZZ_MS : 0,
+    finaleEnd: S.phase === 'finale_buzz' && S.finale ? S.finale.buzzStart + FINALE_BUZZ_MS : 0,
+    lastGains: S.phase === 'reveal' ? S.lastGains : null,
+  };
+  if (S.phase === 'qcm' && q) v.q = { question: q.question, choices: q.choices };
+  if (S.phase === 'reveal' && q) { v.q = { question: q.question, choices: q.choices }; v.answer = q.answer; v.explain = q.explain || null; }
+  if (S.phase === 'steal') v.steal = { win: S.stealWin, label: STEAL_WINDOWS[S.stealWin - 1], plays: S.plays || [] };
+  if (['duel_buzz', 'duel_judge', 'duel_after'].includes(S.phase) && S.duel) {
+    v.duel = { a: { id: S.duel.a.id, name: S.duel.a.name, av: S.duel.a.av }, b: { id: S.duel.b.id, name: S.duel.b.name, av: S.duel.b.av },
+      prompt: S.duel.item.prompt, buzzerId: S.duel.buzzer ? S.duel.buzzer.id : null };
+  }
+  if (['pron_wait', 'pron_judge'].includes(S.phase) && S.deck) {
+    const w = S.deck.words[S.pron.wi];
+    v.pron = { no: S.pron.wi + 1, word: w.word, ipa: w.ipa, hint: w.hint, speakerId: S.pron.speaker.id, speakerName: S.pron.speaker.name, speakerAv: S.pron.speaker.av };
+  }
+  if (['poll', 'poll_result'].includes(S.phase) && S.deck) {
+    v.poll = { q: S.deck.poll.question, options: S.deck.poll.options, votes: Object.keys(S.poll.votes).length, counts: S.poll.counts || null, winners: S.poll.winners || null };
+  }
+  if (S.phase === 'finale_intro' && S.finale) v.finale = { a: { id: S.finale.a.id, name: S.finale.a.name, av: S.finale.a.av, score: S.finale.a.score }, b: { id: S.finale.b.id, name: S.finale.b.name, av: S.finale.b.av, score: S.finale.b.score } };
+  if (['finale_buzz', 'finale_judge'].includes(S.phase) && S.finale) {
+    v.finale = { a: { id: S.finale.a.id, name: S.finale.a.name, av: S.finale.a.av }, b: { id: S.finale.b.id, name: S.finale.b.name, av: S.finale.b.av },
+      prompt: S.deck.finale[S.finale.qi].prompt, no: S.finale.qi + 1, buzzerId: S.finale.buzzer ? S.finale.buzzer.id : null };
+  }
+  if (S.phase === 'winner') { v.podium = sortedPlayers().map((p) => ({ name: p.name, av: p.av, score: p.score, id: p.id })); v.winnerId = S.winner.id; }
+  return v;
+}
+
+/* ===== Rendu ===== */
+function renderHeader() {
+  const hr = $('#hd-role'), hc = $('#hd-code'), hn = $('#hd-count'), nt = $('#note');
+  hr.hidden = ROLE === 'home';
+  hr.innerHTML = ROLE === 'host' ? '🎬 ANIMATEUR' : '📱 CANDIDAT';
+  hc.hidden = !(myCode());
+  if (!hc.hidden) hc.innerHTML = 'SALLE <b>' + myCode() + '</b>';
+  const count = ROLE === 'host' ? S.players.length : (P ? P.players.length : 0);
+  hn.hidden = count === 0;
+  if (!hn.hidden) hn.innerHTML = '👥 <b>' + count + '</b>/14';
+  nt.innerHTML = ROLE === 'home'
+    ? '🧩 <b>Le jeu complet, sans serveur.</b> Ouvre ce fichier dans <b>plusieurs onglets du même navigateur</b> : un onglet 🎬 ANIMATEUR + un onglet 📱 CANDIDAT par joueur (jusqu\'à 14). Les onglets se synchronisent automatiquement. ⚠️ Sans serveur, ça ne relie pas de vrais téléphones : pour ça, déploie la version serveur (quiz-show-modifie.tar).'
+    : ROLE === 'host'
+      ? '🎬 Tu animes. Les candidats jouent depuis leurs onglets 📱 de ce navigateur — garde cet onglet ouvert. Boutons d\'animation en bas d\'écran.'
+      : '📱 Tu es candidat. Laisse cet onglet ouvert et surveille l\'écran : tes boutons arrivent à chaque étape.';
+}
+function renderPlayersStrip() {
+  const el = $('#players'); el.innerHTML = '';
+  if (ROLE === 'home') return;
+  const list = ROLE === 'host' ? sortedPlayers() : (P ? P.players.slice().sort((a, b) => b.score - a.score) : []);
+  list.forEach((p) => {
+    const d = document.createElement('div');
+    d.className = 'pbadge' + (P && P.winnerId === p.id ? ' win' : '');
+    d.innerHTML = `<span>${p.av} ${esc(p.name)}</span><span class="sc">${p.score}</span><span class="cd">🃏×${p.cards}</span>`;
+    el.appendChild(d);
+  });
+}
+function hostBtns(list) {
+  const hb = $('#hostbar'), ib = $('#hostbtns');
+  hb.hidden = ROLE !== 'host' || !list || !list.length;
+  ib.innerHTML = '';
+  (list || []).forEach(([label, fn, cls, dis]) => {
+    const b = document.createElement('button');
+    b.className = 'btn small ' + (cls || ''); b.textContent = label; b.disabled = !!dis;
+    b.onclick = fn; ib.appendChild(b);
+  });
+}
+function choiceBtnsP(q, picked, revealed, locked, onclickName) {
+  return q.choices.map((c, i) => {
+    let cls = 'chbtn';
+    if (revealed) { if (i === revealed.answer) cls += ' ok'; else if (i === picked) cls += ' ko'; else cls += ' dim'; }
+    else if (i === picked) cls += ' picked';
+    return `<button class="${cls}" onclick="${onclickName}(${i})" ${locked ? 'disabled' : ''}><span class="letter">${'ABCD'[i]}</span>${esc(c)}</button>`;
+  }).join('');
+}
+function timerBar(end, dur) {
+  const left = Math.max(0, end - Date.now());
+  return `<div class="timerbar"><i style="width:${(left / dur) * 100}%"></i></div><div class="tlabel">⏱️ ${(left / 1000).toFixed(1)} s</div>`;
+}
+function renderHost() {
+  const st = $('#stage'); st.innerHTML = '';
+  const H = (html) => { st.innerHTML = html; };
+  const host = [];
+
+  if (S.phase === 'themes') {
+    H(`<div class="center"><h2 class="big">Choisis ton thème</h2>
+      <p class="sub">5 métiers de bouche — 90 QCM, 60 mots de prononciation, réponses rapides et sondages par thème. Nouveau tirage sans répétition à chaque partie !</p>
+      <div class="themes">${DATA.map((t) => `<button class="tcard" style="--acc:${t.accent}" onclick="pickTheme('${t.id}')">
+        <div class="em">${t.emoji}</div><div class="nm">${esc(t.name)}</div><div class="tg">${esc(t.tagline)}</div><span class="bd">Ouvrir le plateau</span></button>`).join('')}</div></div>`);
+    hostBtns(null);
+    return;
+  }
+
+  if (S.phase === 'lobby') {
+    H(`<div class="center">
+      <p class="mini">LES CANDIDATS JOIGNENT LA SALLE AVEC CE CODE</p>
+      <div class="code-big">${S.code}</div>
+      <div style="margin-top:14px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.06em">CANDIDATS (${S.players.length}/14)</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+        ${S.players.map((p) => `<div class="pbadge"><span>${p.av} ${esc(p.name)}</span><span class="cd">🃏×${STEAL_CARDS}</span>${p.bot ? '<span class="cd">bot</span>' : ''}</div>`).join('') || '<span class="mini">Personne pour l\'instant…</span>'}
+      </div>
+      <label class="checkline"><input type="checkbox" ${S.botsEnabled ? 'checked' : ''} onchange="toggleBots(this.checked)"> 🤖 Ajouter 3 bots (pour tester ou jouer solo)</label>
+      <p class="sub" style="margin-top:14px">Chaque candidat reçoit <b style="color:var(--gold)">4 cartes Vol 🃏</b> — jouables dans les 4 fenêtres du spectacle.</p>
+    </div>`);
+    hostBtns([['▶️ LANCER LE SPECTACLE', startShow, '', !S.players.length]]);
+    return;
+  }
+
+  if (S.phase === 'qcm') {
+    const q = S.deck.qcm[S.qi];
+    H(`<div class="center"><span class="voltag">QCM ${S.qi + 1}/15 — ${S.players.filter((p) => p.answer).length}/${S.players.length} réponses</span>
+      <div class="qcard"><div class="qtext">${esc(q.question)}</div>
+      <div class="choices">${choiceBtnsP(q, null, null, true, 'x')}</div>
+      ${timerBar(S.qStart + QCM_DURATION, QCM_DURATION)}</div>
+      <p class="mini">Les candidats répondent sur leurs onglets — révélation auto quand tout le monde a répondu.</p></div>`);
+    hostBtns([['👁️ RÉVÉLER MAINTENANT', () => revealQcm()]]);
+    return;
+  }
+
+  if (S.phase === 'reveal') {
+    const q = S.deck.qcm[S.qi];
+    H(`<div class="center"><span class="voltag">RÉVÉLATION ${S.qi + 1}/15</span>
+      <div class="qcard"><div class="qtext">${esc(q.question)}</div>
+      <div class="choices">${choiceBtnsP(q, null, { answer: q.answer }, true, 'x')}</div>
+      ${q.explain ? `<div class="explain">💡 ${esc(q.explain)}</div>` : ''}
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+        ${S.lastGains.filter((g) => g.ok).map((g) => `<span class="voltag">✅ ${g.av} ${esc(g.name)} +${g.delta}</span>`).join('') || '<span class="mini">Personne n\'a trouvé.</span>'}
+      </div></div>`);
+    hostBtns([['▶️ ' + (S.qi === 14 ? 'OUVRIR LA FENÊTRE DE VOL 1/4' : 'SUIVANT'), nextAfterQcm]]);
+    return;
+  }
+
+  if (S.phase === 'steal') {
+    H(`<div>
+      <div class="stealhead"><h3 class="mid">🃏 Cartes Vol · fenêtre ${S.stealWin}/4</h3><span class="fbadge">${STEAL_WINDOWS[S.stealWin - 1]}</span></div>
+      <div class="rules">Chaque candidat a <b>4 cartes Vol</b> pour le spectacle. Voler = prendre <b>un quart des points</b> d'un autre candidat (<b>max 200 pts</b>). Il faut au moins <b>10 pts</b> pour être la cible. <b>Une seule carte par fenêtre</b> — les candidats jouent depuis leurs onglets.</div>
+      ${S.plays && S.plays.length ? `<div class="plays">${S.plays.map((pl) => `<div class="playrow">🃏 ${pl.ta} ${esc(pl.tn)} → ${pl.va} ${esc(pl.vn)} : <b style="color:var(--gold)">+${pl.amount} pts</b> / −${pl.amount} pts</div>`).join('')}</div>` : '<p class="mini" style="margin-top:10px">Aucun vol joué pour l\'instant…</p>'}
+      <div class="tlabel" style="text-align:center">⏱️ fermeture auto dans ${Math.max(0, (S.stealStart + STEAL_WINDOW_MS - Date.now()) / 1000).toFixed(0)} s</div>
+    </div>`);
+    hostBtns([['▶️ ' + (S.stealWin === 1 ? 'LANCER LES DUELS' : S.stealWin === 2 ? 'DÉFI DE PRONONCIATION' : S.stealWin === 3 ? 'SONDAGE SURPRISE' : '👑 GRANDE FINALE'), () => { S.stealStart = 0; closeSteal(false); }]]);
+    return;
+  }
+
+  if (S.phase === 'duel_select') {
+    H(`<div class="center"><h2 class="big">⚡ Duels de buzz</h2>
+      <p class="sub">2 duels : deux candidats tirés au sort s'affrontent sur une réponse rapide. Premier buzz (sur l'onglet du duelliste) → tu juges. Bonne réponse <b style="color:var(--good)">+300 pts</b>, ratée <b style="color:var(--bad)">−100 pts</b>.</p></div>`);
+    hostBtns([['⚡ LANCER LE DUEL 1/2', () => startDuel()]]);
+    return;
+  }
+  if (['duel_buzz', 'duel_judge', 'duel_after'].includes(S.phase)) {
+    const d = S.duel, item = d.item;
+    H(`<div class="center"><span class="voltag">DUEL ${S.duelNo + 1}/2</span>
+      <div class="duelvs"><span class="who">${d.a.av} ${esc(d.a.name)}</span><span class="vs">VS</span><span class="who">${esc(d.b.name)} ${d.b.av}</span></div>
+      <div class="qcard"><p class="mini">RÉPONSE RAPIDE</p><div class="qtext">« ${esc(item.prompt)} » → ?</div>
+      ${S.phase !== 'duel_buzz' ? `<div class="explain">🗣️ Réponse attendue : <b>${esc(item.answer)}</b>${item.alts ? ' <span class="mini">(ou ' + esc(item.alts.join(', ')) + ')</span>' : ''}</div>` : timerBar(d.buzzStart + DUEL_BUZZ_MS, DUEL_BUZZ_MS)}
+      ${d.buzzer ? `<div class="buzzflash">⚡ ${d.buzzer.av} ${esc(d.buzzer.name)} a buzzé${S.phase === 'duel_judge' ? ' — il répond à voix haute !' : ''}</div>` : ''}
+      </div></div>`);
+    const bts = [];
+    if (S.phase === 'duel_judge') { bts.push(['✅ BONNE RÉPONSE (+300)', () => judgeDuel('good'), 'good'], ['❌ RATÉ (−100)', () => judgeDuel('bad'), 'bad']); }
+    if (S.phase === 'duel_after') bts.push([S.duelNo === 1 ? '⚡ DUEL SUIVANT' : '🃏 FENÊTRE DE VOL 2/4', afterDuel]);
+    if (S.phase === 'duel_buzz') bts.push(['⏭️ PERSONNE NE BUZZE', () => { clearTimers(); S.phase = 'duel_after'; broadcast(); render(); }], ['🎲 AUTRES CANDIDATS', () => startDuel(), 'ghost']);
+    hostBtns(bts);
+    return;
+  }
+
+  if (['pron_wait', 'pron_judge'].includes(S.phase)) {
+    const w = S.deck.words[S.pron.wi], sp = S.pron.speaker;
+    H(`<div class="center wordcard"><span class="voltag">PRONONCIATION · MOT ${S.pron.wi + 1}/12</span>
+      <div class="word">${esc(w.word)}</div><div class="ipa">${esc(w.ipa)}</div><div class="hint">💡 ${esc(w.hint)}</div>
+      <div class="speaker ${S.phase === 'pron_wait' ? 'speaking' : ''}">🎙️ Au micro : ${sp.av} ${esc(sp.name)} ${S.phase === 'pron_wait' ? '— il/elle prononce…' : '— à toi de juger !'}</div>
+      <div class="btnrow"><button class="btn ghost small" onclick="speakWord()">🔊 Écouter le mot (voix du navigateur)</button></div>
+      <p class="mini" style="margin-top:10px">Le candidat répète à voix haute : 🌟 parfait +200 · 😊 presque +100 · ❌ raté 0.</p></div>`);
+    hostBtns(S.phase === 'pron_judge'
+      ? [['🌟 PARFAIT (+200)', () => judgePron('parfait'), 'good'], ['😊 PRESQUE (+100)', () => judgePron('presque')], ['❌ RATÉ (0)', () => judgePron('rate'), 'bad'], ['⏭️ PASSER', nextWord, 'ghost']]
+      : null);
+    return;
+  }
+
+  if (S.phase === 'poll') {
+    const nVotes = Object.keys(S.poll.votes).length;
+    H(`<div class="center"><span class="voltag">SONDAGE SURPRISE</span>
+      <h3 class="mid">${esc(S.deck.poll.question)}</h3>
+      <p class="mini">Vote en secret sur les onglets — l'option majoritaire rapporte <b style="color:var(--gold)">+50 pts</b> à ses électeurs.</p>
+      <div class="pollOpts">${S.deck.poll.options.slice(0, 2).map((o, i) => `<div class="chbtn" style="cursor:default"><span class="letter">${'AB'[i]}</span>${esc(o)}</div>`).join('')}</div>
+      <div class="tlabel" style="text-align:center">${nVotes}/${S.players.length} votes reçus</div></div>`);
+    hostBtns([['📊 RÉVÉLER LE RÉSULTAT', pollResult], ['🔄 RELANCER LE VOTE', () => openPoll(), 'ghost']]);
+    return;
+  }
+  if (S.phase === 'poll_result') {
+    const c = S.poll.counts, tot = Math.max(1, c[0] + c[1]);
+    H(`<div class="center"><span class="voltag">RÉSULTAT DU SONDAGE</span>
+      <h3 class="mid">${esc(S.deck.poll.question)}</h3>
+      <div class="pollres">${S.deck.poll.options.slice(0, 2).map((o, i) => `<div class="pbar ${c[i] > 0 && c[i] === Math.max(...c) ? 'win' : ''}"><div class="lbl">Option ${['A', 'B'][i]} — ${esc(o)}</div><div class="track"><i style="width:${(c[i] / tot) * 100}%"></i></div><div class="mini" style="margin-top:4px">${c[i]} voix${c[i] > 0 && c[i] === Math.max(...c) ? ' — majorité, électeurs +50 pts' : ''}</div></div>`).join('')}</div></div>`);
+    hostBtns([['🃏 FENÊTRE DE VOL 4/4', afterPoll]]);
+    return;
+  }
+
+  if (S.phase === 'finale_intro') {
+    const f = S.finale;
+    H(`<div class="center"><div style="font-size:40px">👑</div><h2 class="big">La grande finale</h2>
+      <div class="vsline"><div class="center"><div class="avatar">${f.a.av}</div><div class="finalname" style="font-size:20px">${esc(f.a.name)}</div><div class="pt" style="color:var(--gold);font-weight:800">${f.a.score} pts</div></div>
+      <div class="vs" style="font-weight:900;color:var(--gold);letter-spacing:.1em">VS</div>
+      <div class="center"><div class="avatar">${f.b.av}</div><div class="finalname" style="font-size:20px">${esc(f.b.name)}</div><div class="pt" style="color:var(--gold);font-weight:800">${f.b.score} pts</div></div></div>
+      <p class="sub">${FINALE_QUESTIONS} réponses rapides : premier buzz (sur l'onglet du finaliste), tu juges. Bonne réponse <b style="color:var(--good)">+400</b>, ratée <b style="color:var(--bad)">−200</b>.</p></div>`);
+    hostBtns([['👑 LANCER LA FINALE', finaleStart]]);
+    return;
+  }
+  if (['finale_buzz', 'finale_judge'].includes(S.phase)) {
+    const f = S.finale, item = S.deck.finale[f.qi];
+    H(`<div class="center"><span class="voltag">GRANDE FINALE · QUESTION ${f.qi + 1}/${FINALE_QUESTIONS}</span>
+      <div class="qcard"><p class="mini">RÉPONSE RAPIDE</p><div class="qtext">« ${esc(item.prompt)} » → ?</div>
+      ${S.phase === 'finale_judge' ? `<div class="explain">🗣️ Réponse attendue : <b>${esc(item.answer)}</b>${item.alts ? ' <span class="mini">(ou ' + esc(item.alts.join(', ')) + ')</span>' : ''}</div>` : timerBar(f.buzzStart + FINALE_BUZZ_MS, FINALE_BUZZ_MS)}
+      ${f.buzzer ? `<div class="buzzflash">⚡ ${f.buzzer.av} ${esc(f.buzzer.name)} a buzzé — il répond à voix haute !</div>` : ''}
+      </div></div>`);
+    const bts = [];
+    if (S.phase === 'finale_buzz') bts.push(['⏭️ PERSONNE NE BUZZE', () => { clearTimers(); finaleAfter(); }]);
+    if (S.phase === 'finale_judge') bts.push(['✅ BONNE RÉPONSE (+400)', () => finaleJudge('good'), 'good'], ['❌ RATÉ (−200)', () => finaleJudge('bad'), 'bad']);
+    hostBtns(bts);
+    return;
+  }
+
+  if (S.phase === 'winner') {
+    const s = sortedPlayers(), max = Math.max(1, s[0].score), heights = [150, 110, 80];
+    H(`<div class="center"><h2 class="big">Résultats finaux</h2>
+      <div class="finalname">${S.winner.av} ${esc(S.winner.name)} remporte le show !</div>
+      <div class="podium">${s.slice(0, 3).map((p, i) => `<div class="pcol"><div class="av">${p.av}</div><div class="nm">${esc(p.name)}</div><div class="pt">${p.score} pts</div><div class="bar" style="height:${heights[i]}px"></div><div class="medal">${['🥇', '🥈', '🥉'][i]}</div></div>`).join('')}</div></div>`);
+    hostBtns([['🔄 REJOUER (REMISE À ZÉRO)', replay], ['🎭 CHANGER DE THÈME', changeTheme, 'ghost']]);
+    return;
+  }
+  hostBtns(null);
+}
+</script>
+<script>
+'use strict';
+/* ===== Vue CANDIDAT ===== */
+let PA = 0; // avatar choisi
+const selfIn = () => P && P.players && P.players.some((p) => p.cid === ME.cid);
+function renderPlayerHome() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('qs-player') || 'null'); } catch (e) { return null; } })();
+  $('#stage').innerHTML = `<div class="phone center">
+    <h2 class="big">📱 Rejoindre la partie</h2>
+    <p class="sub">Ouvre l'onglet 🎬 animateur d'abord : il affiche le code de salle à 4 lettres.</p>
+    <div style="max-width:340px;margin:16px auto 0;text-align:left">
+      <p class="mini">CODE DE SALLE</p>
+      <input class="inp" id="join-code" maxlength="4" placeholder="ABCD" style="text-transform:uppercase" autocomplete="off">
+      <p class="mini" style="margin-top:12px">TON PRÉNOM</p>
+      <input class="inp" id="join-name" maxlength="14" placeholder="Ton prénom" style="text-transform:none;letter-spacing:.02em" autocomplete="off">
+      <p class="mini" style="margin-top:12px">TON AVATAR</p>
+      <div class="avgrid">${AVATARS.map((a, i) => `<button class="avbtn ${i === PA ? 'on' : ''}" onclick="PA=${i};renderPlayer()">${a}</button>`).join('')}</div>
+      <div class="btnrow"><button class="btn" onclick="joinGame()">✋ JE REJOINS LA SALLE</button></div>
+      ${saved && saved.code ? `<div class="btnrow"><button class="btn ghost small" onclick="resumePlayer()">↩️ Reprendre en tant que ${esc(saved.name)} (${esc(saved.code)})</button></div>` : ''}
+    </div></div>`;
+  hostBtns(null);
+}
+function joinGame() {
+  const code = ($('#join-code').value || '').trim().toUpperCase();
+  const name = ($('#join-name').value || '').trim();
+  if (code.length !== 4 || !name) { toast('⚠️ Entre le code à 4 lettres et ton prénom.', 'bad'); return; }
+  ME = { cid: 'c' + Math.random().toString(36).slice(2, 10), code, name, av: AVATARS[PA] };
+  try { localStorage.setItem('qs-player', JSON.stringify(ME)); } catch (e) {}
+  netInit(code); P = null;
+  netSend({ t: 'join', cid: ME.cid, name: ME.name, av: ME.av, code });
+  toast(`✋ ${name} — en attente de la salle ${code}…`); render();
+}
+function resumePlayer() {
+  try { ME = JSON.parse(localStorage.getItem('qs-player')); } catch (e) { return; }
+  if (!ME) return;
+  ROLE = 'player'; PA = Math.max(0, AVATARS.indexOf(ME.av)); netInit(ME.code); P = null;
+  netSend({ t: 'join', cid: ME.cid, name: ME.name, av: ME.av, code: ME.code });
+  render();
+}
+function sendAct(act) { if (ROLE === 'player' && ME) netSend({ t: 'action', cid: ME.cid, act, code: ME.code }); }
+function renderPlayer() {
+  const st = $('#stage'); st.innerHTML = '';
+  if (!ME) { renderPlayerHome(); return; }
+  if (!P || !selfIn()) {
+    st.innerHTML = `<div class="phone wait"><div class="av">${ME.av}</div>
+      <h2 class="big">${esc(ME.name)}</h2>
+      <p class="sub">En attente de la salle <b style="color:var(--gold)">${ME.code}</b>…<br>Ouvre (ou vérifie) l'onglet 🎬 ANIMATEUR avec ce code.<br>La connexion se fait automatiquement.</p></div>`;
+    hostBtns(null);
+    return;
+  }
+  const self = P.players.find((p) => p.cid === ME.cid);
+  const others = P.players.filter((p) => p.id !== self.id);
+  const H = (html) => { st.innerHTML = `<div class="phone">${html}</div>`; };
+
+  if (P.phase === 'closed') { H(`<div class="wait"><div class="av">🚪</div><p class="sub">La salle a été fermée par l'animateur.</p></div>`); hostBtns(null); return; }
+  if (P.phase === 'lobby') {
+    H(`<div class="wait"><div class="av">${self.av}</div><h2 class="big">${esc(self.name)}</h2>
+      <p class="sub">Salle <b style="color:var(--gold)">${P.code}</b> — tu es bien connecté !<br>⏳ L'animateur prépare le spectacle… (${P.players.length} candidats)</p></div>`);
+    hostBtns(null); return;
+  }
+  if (P.phase === 'qcm') {
+    H(`<div class="center"><span class="voltag">QCM ${''}</span>
+      <div class="qcard"><div class="qtext">${esc(P.q.question)}</div>
+      <div class="choices">${choiceBtnsP(P.q, self.ans, null, self.ans !== null, 'pAnswer')}</div>
+      ${timerBar(P.qEnd, QCM_DURATION)}</div>
+      ${self.ans !== null ? '<p class="mini" style="text-align:center">✅ Réponse envoyée — attends la révélation…</p>' : '<p class="mini" style="text-align:center">100 pts + bonus de rapidité (jusqu\'à +100) : réponds vite !</p>'}</div>`);
+    hostBtns(null); return;
+  }
+  if (P.phase === 'reveal') {
+    const g = P.lastGains.find((x) => x.id === self.id) || { delta: 0, ok: false };
+    H(`<div class="center"><span class="voltag">RÉVÉLATION</span>
+      <div class="qcard"><div class="qtext">${esc(P.q.question)}</div>
+      <div class="choices">${choiceBtnsP(P.q, self.ans, { answer: P.answer }, true, 'x')}</div>
+      ${P.explain ? `<div class="explain">💡 ${esc(P.explain)}</div>` : ''}</div>
+      <div class="gain">${g.ok ? `🎉 Tu gagnes +${g.delta} pts !` : '😕 +0 pt cette fois'}</div>
+      <p class="mini" style="margin-top:6px">Score : ${self.score} pts</p></div>`);
+    hostBtns(null); return;
+  }
+  if (P.phase === 'steal') {
+    const canPlay = self.cards > 0 && !self.played;
+    H(`<div><div class="stealhead"><h3 class="mid">🃏 Cartes Vol · fenêtre ${P.steal.win}/4</h3><span class="fbadge">${esc(P.steal.label)}</span></div>
+      <div class="rules">Tu as <b>${self.cards} carte(s) Vol</b> pour tout le spectacle. Voler = prendre <b>un quart des points</b> d'un autre candidat (<b>max 200</b>). Cible possible : au moins <b>10 pts</b>. <b>Une carte par fenêtre.</b></div>
+      ${P.steal.plays.length ? `<div class="plays">${P.steal.plays.map((pl) => `<div class="playrow">🃏 ${pl.ta} ${esc(pl.tn)} → ${pl.va} ${esc(pl.vn)} : <b style="color:var(--gold)">+${pl.amount} / −${pl.amount}</b></div>`).join('')}</div>` : ''}
+      ${self.played ? '<p class="mini" style="text-align:center;margin-top:12px">✅ Ta carte de cette fenêtre est jouée.</p>'
+        : !self.cards ? '<p class="mini" style="text-align:center;margin-top:12px">🃏 Cartes épuisées…</p>'
+        : `<h3 class="mid" style="margin-top:14px">🎯 Choisis ta victime :</h3>
+      <div class="victims">${others.map((p) => `<button class="victim" ${p.score < STEAL_MIN_VICTIM ? 'disabled' : ''} onclick="sendAct({a:'steal',victim:'${p.id}'})">${p.av} ${esc(p.name)}<span class="pts">${p.score} pts ${p.score < STEAL_MIN_VICTIM ? '— trop peu de points' : '— vol : ' + Math.min(STEAL_MAX, Math.floor(p.score / STEAL_DIVISOR)) + ' pts'}</span></button>`).join('')}</div>`}
+      <div class="tlabel" style="text-align:center">${timerBar(P.stealEnd, STEAL_WINDOW_MS)}</div></div>`);
+    hostBtns(null); return;
+  }
+  if (['duel_buzz', 'duel_judge', 'duel_after'].includes(P.phase)) {
+    const me = self.id === P.duel.a.id || self.id === P.duel.b.id;
+    H(`<div class="center"><span class="voltag">DUEL DE BUZZ</span>
+      <div class="duelvs"><span class="who">${P.duel.a.av} ${esc(P.duel.a.name)}</span><span class="vs">VS</span><span class="who">${esc(P.duel.b.name)} ${P.duel.b.av}</span></div>
+      <div class="qcard"><p class="mini">RÉPONSE RAPIDE</p><div class="qtext">« ${esc(P.duel.prompt)} » → ?</div>
+      ${P.phase === 'duel_buzz' ? timerBar(P.duelEnd, DUEL_BUZZ_MS) : ''}
+      ${P.duel.buzzerId ? `<div class="buzzflash">⚡ ${P.players.find((p) => p.id === P.duel.buzzerId).av} ${esc(P.players.find((p) => p.id === P.duel.buzzerId).name)} a buzzé !</div>` : ''}
+      </div>
+      ${P.phase === 'duel_buzz' && me && !P.duel.buzzerId ? '<button class="btn buzz" onclick="sendAct({a:\'buzz\'})">⚡ BUZZ !</button>' : ''}
+      ${P.phase === 'duel_buzz' && !me ? '<p class="mini" style="text-align:center">Ce duel se joue entre deux autres candidats.</p>' : ''}
+      ${P.phase === 'duel_judge' && P.duel.buzzerId === self.id ? '<p class="sub" style="margin-top:10px">🎙️ <b>Réponds à voix haute !</b> L\'animateur juge ta réponse.</p>' : ''}
+      ${P.phase === 'duel_judge' && P.duel.buzzerId !== self.id ? '<p class="mini" style="text-align:center;margin-top:10px">L\'animateur juge la réponse…</p>' : ''}
+      ${P.phase === 'duel_after' ? '<p class="mini" style="text-align:center;margin-top:10px">Verdict donné — l\'animateur enchaîne…</p>' : ''}
+    </div>`);
+    hostBtns(null); return;
+  }
+  if (['pron_wait', 'pron_judge'].includes(P.phase)) {
+    const me = self.id === P.pron.speakerId;
+    H(`<div class="center wordcard"><span class="voltag">PRONONCIATION · MOT ${P.pron.no}/12</span>
+      <div class="word">${esc(P.pron.word)}</div><div class="ipa">${esc(P.pron.ipa)}</div><div class="hint">💡 ${esc(P.pron.hint)}</div>
+      <div class="speaker ${P.phase === 'pron_wait' ? 'speaking' : ''}">${me ? '🎙️ C\'EST À TOI : prononce ce mot à voix haute !' : `🎙️ Au micro : ${P.pron.speakerAv} ${esc(P.pron.speakerName)}`}</div>
+      ${me ? '<p class="mini" style="margin-top:10px">Répète après l\'animateur : 🌟 parfait +200 · 😊 presque +100 · ❌ raté 0.</p>' : '<p class="mini" style="margin-top:10px">L\'animateur juge la prononciation.</p>'}</div>`);
+    hostBtns(null); return;
+  }
+  if (P.phase === 'poll') {
+    H(`<div class="center"><span class="voltag">SONDAGE SURPRISE — VOTE EN SECRET</span>
+      <h3 class="mid">${esc(P.poll.q)}</h3>
+      <div class="pollOpts">${P.poll.options.map((o, i) => `<button class="chbtn" ${self.voted ? 'disabled' : ''} onclick="sendAct({a:'vote',i:${i}})"><span class="letter">${'AB'[i]}</span>${esc(o)}</button>`).join('')}</div>
+      ${self.voted ? '<p class="mini" style="margin-top:10px">✅ Vote envoyé — attends les autres…</p>' : ''}
+      <div class="tlabel">${P.poll.votes}/${P.players.length} votes reçus</div></div>`);
+    hostBtns(null); return;
+  }
+  if (P.phase === 'poll_result') {
+    const c = P.poll.counts, tot = Math.max(1, c[0] + c[1]);
+    const won = P.poll.winners && P.poll.winners.includes(self.id);
+    H(`<div class="center"><span class="voltag">RÉSULTAT DU SONDAGE</span>
+      <h3 class="mid">${esc(P.poll.q)}</h3>
+      <div class="pollres">${P.poll.options.map((o, i) => `<div class="pbar ${c[i] > 0 && c[i] === Math.max(...c) ? 'win' : ''}"><div class="lbl">Option ${['A', 'B'][i]} — ${esc(o)}</div><div class="track"><i style="width:${(c[i] / tot) * 100}%"></i></div><div class="mini" style="margin-top:4px">${c[i]} voix${c[i] > 0 && c[i] === Math.max(...c) ? ' — majorité : +50 pts' : ''}</div></div>`).join('')}</div>
+      <div class="gain">${won ? '🎉 Tu étais dans la majorité : +50 pts !' : '😕 La majorité t\'a échappé'}</div></div>`);
+    hostBtns(null); return;
+  }
+  if (P.phase === 'finale_intro') {
+    const me = self.id === P.finale.a.id || self.id === P.finale.b.id;
+    H(`<div class="center"><div style="font-size:40px">👑</div><h2 class="big">La grande finale</h2>
+      <div class="vsline"><div class="center"><div class="avatar">${P.finale.a.av}</div><div class="finalname" style="font-size:20px">${esc(P.finale.a.name)}</div><div class="pt" style="color:var(--gold);font-weight:800">${P.finale.a.score} pts</div></div>
+      <div class="vs" style="font-weight:900;color:var(--gold);letter-spacing:.1em">VS</div>
+      <div class="center"><div class="avatar">${P.finale.b.av}</div><div class="finalname" style="font-size:20px">${esc(P.finale.b.name)}</div><div class="pt" style="color:var(--gold);font-weight:800">${P.finale.b.score} pts</div></div></div>
+      <p class="sub">${me ? '🌟 TU ES EN FINALE ! Premier buzz sur TON bouton, puis réponds à voix haute.' : 'Les deux finalistes s\'affrontent sur ' + FINALE_QUESTIONS + ' réponses rapides : +400 / −200.'}</p></div>`);
+    hostBtns(null); return;
+  }
+  if (['finale_buzz', 'finale_judge'].includes(P.phase)) {
+    const me = self.id === P.finale.a.id || self.id === P.finale.b.id;
+    H(`<div class="center"><span class="voltag">GRANDE FINALE · QUESTION ${P.finale.no}/${FINALE_QUESTIONS}</span>
+      <div class="qcard"><p class="mini">RÉPONSE RAPIDE</p><div class="qtext">« ${esc(P.finale.prompt)} » → ?</div>
+      ${P.phase === 'finale_buzz' ? timerBar(P.finaleEnd, FINALE_BUZZ_MS) : ''}
+      ${P.finale.buzzerId ? `<div class="buzzflash">⚡ ${esc(P.players.find((p) => p.id === P.finale.buzzerId).name)} a buzzé !</div>` : ''}
+      </div>
+      ${P.phase === 'finale_buzz' && me && !P.finale.buzzerId ? '<button class="btn buzz" onclick="sendAct({a:\'buzz\'})">⚡ BUZZ !</button>' : ''}
+      ${P.phase === 'finale_judge' && P.finale.buzzerId === self.id ? '<p class="sub" style="margin-top:10px">🎙️ <b>Réponds à voix haute !</b></p>' : ''}
+    </div>`);
+    hostBtns(null); return;
+  }
+  if (P.phase === 'winner') {
+    const rank = P.podium.findIndex((p) => p.id === self.id) + 1;
+    const heights = [150, 110, 80];
+    H(`<div class="center"><h2 class="big">Résultats finaux</h2>
+      <div class="finalname">${P.podium[0].av} ${esc(P.podium[0].name)} remporte le show !</div>
+      <div class="podium">${P.podium.slice(0, 3).map((p, i) => `<div class="pcol"><div class="av">${p.av}</div><div class="nm">${esc(p.name)}</div><div class="pt">${p.score} pts</div><div class="bar" style="height:${heights[i]}px"></div><div class="medal">${['🥇', '🥈', '🥉'][i]}</div></div>`).join('')}</div>
+      <div class="gain">${rank === 1 ? '🏆 CHAMPION !' : 'Tu termines ' + rank + (rank === 2 ? 'ᵉ' : 'ᵉ') + ' avec ' + self.score + ' pts'}</div></div>`);
+    hostBtns(null); return;
+  }
+  H(`<div class="wait"><p class="sub">⏳ L'animateur anime… (${esc(P.phase)})</p></div>`);
+  hostBtns(null);
+}
+
+/* ===== Rendu accueil ===== */
+function renderHome() {
+  const snap = (() => { try { return JSON.parse(localStorage.getItem('qs-host-snap') || 'null'); } catch (e) { return null; } })();
+  $('#stage').innerHTML = `<div class="center">
+    <div style="font-size:44px">🎬</div>
+    <h2 class="big">Quiz Show</h2>
+    <p class="sub">Le jeu complet en un seul fichier : 15 QCM, 4 fenêtres de cartes Vol, duels de buzz, prononciation jugée en direct, sondage surprise, grande finale.<br><b>Un onglet 🎬 animateur + un onglet 📱 candidat par joueur</b> — tous dans ce même navigateur.</p>
+    <div class="rolegrid">
+      <button class="mode" onclick="becomeHost()"><div class="t">🎬 ANIMATEUR</div><p>Tu ouvres le plateau, choisis le thème, lances le spectacle et juges les duels et la prononciation. Le code de salle s'affiche pour les candidats.</p></button>
+      <button class="mode" onclick="becomePlayer()"><div class="t">📱 CANDIDAT</div><p>Tu rejoins la salle avec le code, tu réponds aux QCM, tu buzzer, tu joues tes cartes Vol et tu votes — depuis ton propre onglet.</p></button>
+    </div>
+    ${snap && snap.code ? `<div class="btnrow"><button class="btn ghost small" onclick="resumeHost()">↩️ Reprendre la salle ${esc(snap.code)} (animateur)</button></div>` : ''}
+  </div>`;
+  hostBtns(null);
+}
+function resumeHost() {
+  let snap;
+  try { snap = JSON.parse(localStorage.getItem('qs-host-snap')); } catch (e) { return; }
+  if (!snap) return;
+  Object.assign(S, snap.snap);
+  S.log = S.log || [];
+  ROLE = 'host'; netInit(S.code); clearTimers();
+  toast(`↩️ Salle ${S.code} reprise — les onglets candidats se reconnectent automatiquement.`, 'good');
+  broadcast(); render();
+}
+
+/* ===== Rendu principal + boucles ===== */
+function render() {
+  renderHeader(); renderPlayersStrip();
+  if (ROLE === 'host') renderHost();
+  else if (ROLE === 'player') renderPlayer();
+  else renderHome();
+}
+function tick() {
+  const upd = (end, dur, label) => {
+    const bar = document.querySelector('.timerbar i'), tl = document.querySelector('.tlabel');
+    if (bar && end) bar.style.width = Math.max(0, (end - Date.now()) / dur * 100) + '%';
+    if (tl && label) tl.textContent = label;
+  };
+  if (ROLE === 'host') {
+    if (S.phase === 'qcm') {
+      const left = Math.max(0, S.qStart + QCM_DURATION - Date.now());
+      upd(S.qStart + QCM_DURATION, QCM_DURATION, '⏱️ ' + (left / 1000).toFixed(1) + ' s — ' + S.players.filter((p) => p.answer).length + '/' + S.players.length + ' réponses');
+    } else if (S.phase === 'steal') {
+      const left = Math.max(0, S.stealStart + STEAL_WINDOW_MS - Date.now());
+      upd(0, 1, '⏱️ fermeture auto dans ' + (left / 1000).toFixed(0) + ' s');
+    } else if (S.phase === 'duel_buzz' && S.duel) {
+      upd(S.duel.buzzStart + DUEL_BUZZ_MS, DUEL_BUZZ_MS, '⏱️ ' + (Math.max(0, S.duel.buzzStart + DUEL_BUZZ_MS - Date.now()) / 1000).toFixed(1) + ' s pour buzzer');
+    } else if (S.phase === 'finale_buzz' && S.finale) {
+      upd(S.finale.buzzStart + FINALE_BUZZ_MS, FINALE_BUZZ_MS, '⏱️ ' + (Math.max(0, S.finale.buzzStart + FINALE_BUZZ_MS - Date.now()) / 1000).toFixed(1) + ' s pour buzzer');
+    }
+  } else if (ROLE === 'player' && P && P.players) {
+    if (P.phase === 'qcm') upd(P.qEnd, QCM_DURATION, '⏱️ ' + (Math.max(0, P.qEnd - Date.now()) / 1000).toFixed(1) + ' s');
+    else if (P.phase === 'duel_buzz') upd(P.duelEnd, DUEL_BUZZ_MS, '⏱️ ' + (Math.max(0, P.duelEnd - Date.now()) / 1000).toFixed(1) + ' s');
+    else if (P.phase === 'finale_buzz') upd(P.finaleEnd, FINALE_BUZZ_MS, '⏱️ ' + (Math.max(0, P.finaleEnd - Date.now()) / 1000).toFixed(1) + ' s');
+  }
+}
+setInterval(tick, 150);
+// Reconnexion automatique du candidat tant qu'il n'est pas accepté
+setInterval(() => {
+  if (ROLE === 'player' && ME && !selfIn()) netSend({ t: 'join', cid: ME.cid, name: ME.name, av: ME.av, code: ME.code });
+}, 3000);
+ROLE = 'home';
+render();
+</script>
+
+
+
+</body>
+</html>
