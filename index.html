@@ -1,299 +1,9 @@
-Éviter redondances et patterns dans analyses
-analyses les bugs. je ne veux pas que les questions soient redondantes et qu'il y ait des patterns au niveau des réponses. (pas toujours la réponse au même endroit) et je veux plus de questions car je ne veux pas tomber sur deux même questions si je fais deux partie d'affilés. vérifie et rend moi le fichier dans exactement le même format mais corrigé. 
-Le JS semble être sur de longues lignes individuelles. Laissez-moi analyser la structure avec un script Python.
-
-Premier constat confirmé : le bug majeur est la position des réponses — 179/225 questions (80 %) ont la bonne réponse en position 0, et en Charcuterie c'est 100 %. Je regarde maintenant la logique de tirage des questions dans le code du jeu.
-
-La logique est claire : chaque partie tire 15 QCM au hasard parmi 45 — avec seulement 45 questions, deux parties d'affilée partagent en moyenne ~5 questions identiques. Je regarde le reste du code (duels, finale, rendu des choix) pour vérifier où answer est utilisé.
-
-J'ai maintenant toute la logique. Je vérifie le format des words, rapids et polls, puis la fonction replay :
-
-J'ai lu tout le code. Je vérifie maintenant le contenu du thème « tourier » pour bien cerner son vocabulaire avant de réécrire la base de questions :
-
-Le thème « tourier » = pâtissier spécialisé en feuilletage/viennoiseries. Je passe à la construction : je sauvegarde d'abord les données originales par thème pour les réutiliser comme base.
-
-J'ai l'inventaire complet des 225 questions. Les vraies redondances : patisserie Q3/Q28 (même réponse « sugar ») et Q8/Q21 (même réponse « baking powder »), plus des cadres de questions identiques à reworder. Je consulte les mots et réponses rapides existants pour écrire les ajouts sans doublon :
-
-J'ai tout l'inventaire. Nouveau bug détecté au passage : les sondages ont 4 options mais le code n'affiche que les lettres A/B ('AB'[i]) et ne compte que 2 votes → les options C et D affichent undefined et des barres NaN. Je vais normaliser tous les sondages à 2 options.
-
-Je construis maintenant les banques enrichies, thème par thème. D'abord la structure du builder :
-
-Boulangerie OK (90/60/100/12). Je passe à la Pâtisserie :
-
-Correction d'un indice : après suppression de Q21, l'ancienne Q28 (buttercream) est à l'index 27, pas 26 :
-
-Words = 61 (un de trop). Je retire « turntable » pour tomber à 60 :
-
-Maintenant la Boucherie (réécriture des cadres identiques « Meat from… » + 45 nouvelles questions) :
-
-Boucherie OK. Maintenant le Tourier (suppression de 2 doublons d'origine : Q18 « layered » vs Q3 « layers », Q38 « egg wash » vs Q7) :
-
-Tourier OK. Dernière banque : la Charcuterie :
-
-Toutes les banques sont construites. Maintenant l'assembleur : équilibrage des positions A/B/C/D, vérification stricte des redondances, et patch du JS (tirage sans répétition + mélange des choix à chaque partie) :
-
-La vérification stricte fonctionne : elle a attrapé 2 vraies collisions de réponses (rye flour ×2, a pie ×2, icing sugar ×2) et des cadres de questions trop similaires. Je corrige ces points dans les fichiers de thèmes :
-
-Maintenant j'affine le vérificateur : mots vides français + séparation erreurs bloquantes / alertes à revoir manuellement :
-
-Les alertes « similitude » sont des paires délibérées aux réponses distinctes (je les ai revues une par une), mais 5 paires/cadres méritent encore un reword, et il y a 5 mots de prononciation en double entre thèmes. Je corrige :
-
-Le patch boulangerie est passé ; pour tourier et charcuterie, les questions « la pousse » et « to cure » sont dans les données d'origine — je les réécris par affectation d'index dans le builder :
-
-Erreur d'index : après les suppressions, « la pousse » est à l'index 21 (et j'ai écrasé « Between two turns… » au 20). Je restaure :
-
-Les indices se sont accumulés : après les suppressions, « la pousse » est à 20 et « palmier » à 21. Je corrige proprement :
-
-Il reste un doublon — je regarde où la question « la pousse » apparaît deux fois dans le fichier :
-
-C'est l'inverse : la pousse est à l'index 21 et j'ai écrasé « curved shape » au 20. Correction définitive :
-
-Fichier généré sans erreur bloquante. Les alertes restantes sont des paires délibérées aux réponses distinctes (revues manuellement). Passons à la vérification complète du livrable :
-
-Toutes les vérifications passent. Dernier test : un essai réel dans un navigateur pour valider le déroulement du jeu de bout en bout :
-
-Lobby OK avec bots. Je lance le spectacle et déroule quelques questions :
-
-Première QCM rendue correctement (A/B/C/D). Je vérifie maintenant le mécanisme clé : le tirage sans répétition entre deux parties consécutives, directement via l'état du jeu :
-
-Test navigateur concluant : 0 question commune entre les deux parties, positions de réponse dispersées (2,3,2,2,3,0,2,1... / 1,0,2,1,1,1,3...). Je vérifie les erreurs console et fais un contrôle visuel :
-
-La révélation s'affiche parfaitement — bonne réponse « focaccia » en position B, lettres A-D correctes, design identique à l'original. Je teste aussi l'écran du sondage (correction du bug undefined) :
-
-Sondage parfait : 2 options A/B, plus aucun undefined. Je vérifie les écrans prononciation et duel :
-
-Toutes les phases fonctionnent, aucune erreur console. Dernier contrôle : je vérifie que seules les modifications voulues différencient le fichier corrigé de l'original :
-
-Toutes les différences sont exactement les modifications attendues. Vérification finale du livrable :
-
-Analyse terminée, fichier corrigé et vérifié dans le navigateur. Voici le bilan.
-
-Bugs trouvés
-Le pattern des réponses (le gros bug) : 179 questions sur 225 (80 %) avaient la bonne réponse en position A — et en Charcuterie c'était 100 % en A. Un joueur attentif cliquait toujours la première case.
-Répétition entre deux parties : chaque partie tire 15 questions au hasard parmi 45. Deux parties d'affilée partageaient en moyenne ~5 questions identiques.
-Questions redondantes : même réponse demandée deux fois (Pâtisserie : « sugar » ×2, « baking powder » ×2 ; Boulangerie : « rye flour » ×2, « pie »... dans le fichier enrichi), cadres de questions identiques (« In American English… » ×2, « Before baking… » ×3, « Puff pastry with many layers » vs « many thin layers »), et mots de prononciation en double entre thèmes (croissant, golden, frozen, rise, proving, custard, frangipane, cinnamon).
-Bug sondu­age découvert au passage : les sondages affichaient 4 options mais le code ne gère que 2 votes → options C et D affichaient undefined et des barres de résultat NaN.
-Corrections
-Positions équilibrées : répartition exacte 22-23 questions par position A/B/C/D dans chaque thème, plus un mélange des 4 choix à chaque lancement de partie dans le code (shuffleChoices) — la bonne réponse ne peut plus jamais suivre un pattern, même sur les anciennes questions.
-Tirage sans répétition garanti : les questions utilisées sont mémorisées dans le navigateur (localStorage) et exclues du tirage suivant — deux parties d'affilée ne peuvent plus partager aucune question, même après fermeture de la page.
-Deux fois plus de contenu : 45 → 90 QCM, 36 → 60 mots, 60 → 100+ réponses rapides, 3 → 12 sondages par thème (nouveau vocabulaire : focaccia, tangzhong, Paris-Brest, 'nduja, guanciale, marbling, sous-vide…). Ça fait 6 parties de QCM sans répétition par thème.
-Redondances éliminées : vérification automatique (réponse identique, texte identique, questions trop proches, mots en double entre thèmes) + rewording des cadres répétitifs.
-Sondages réparés : 2 options par sondage partout, plus de undefined.
-Vérifications faites
-JSON valide, même structure, CSS et design strictement identiques (diff lignes 1-148 : 0 différence) — même format que l'original.
-Syntaxe JS validée (node --check), aucune erreur console.
-Test réel en navigateur : 2 parties lancées → 0 question commune, positions de réponse dispersées (ex. partie 1 : 2,3,2,2,3,0… partie 2 : 1,0,2,1,1,1…), écrans QCM/révélation/sondage/prononciation/duel tous fonctionnels.
-Le fichier : quiz-show-complet.html
-
-Détail utile : après 6 parties sur un même thème, le tirage repart à zéro (cycle), donc le jeu reste jouable à l'infini.
-
-Generated files
-1
-HTML
-quiz-show-complet
-· html
-donc j'ai mis le fichier sur github. si je transforme le lien en qr code. l'élève flash le code. et rejoins la partie.  il créé son avatar et moi sur mon ordinateur je lance la partie. ça va se lancer sur le téléphone de mon élève? 
-
-Thought Process
-Bonne question — et la réponse est non, ça ne marchera pas, mais laisse-moi vérifier précisément le mécanisme de connexion du fichier pour te l'expliquer sans erreur :
-
-J'ai vérifié le mécanisme réseau du fichier pour te répondre avec certitude : non, ça ne marchera pas avec de vrais téléphones. Voici pourquoi et ce qu'il faut faire.
-
-Pourquoi ça ne marchera pas
-Le fichier utilise BroadcastChannel (ligne 176) avec un repli sur localStorage (lignes 183-184). Ces deux API ne fonctionnent qu'entre des onglets du même navigateur, sur le même appareil. Il n'y a aucun serveur, aucune connexion internet entre les deux — le code à 4 lettres sert juste de nom de canal local, il ne route rien sur le réseau.
-
-Concrètement, si ton élève flashe le QR code :
-
-Étape
-Résultat
-L'élève ouvre la page GitHub sur son téléphone	✅ La page s'affiche
-L'élève crée son avatar et entre le code de salle	✅ Il voit « En attente de la salle ABCD… »
-Tu lances la partie sur ton ordinateur	❌ Rien ne se passe chez lui — il reste bloqué sur « en attente » pour toujours
-
-Ton ordinateur et son téléphone sont deux appareils avec deux navigateurs différents : le canal de communication n'existe tout simplement pas entre eux. C'est aussi ce que dit la note au début du fichier : « Sans serveur, ça ne relie pas de vrais téléphones ».
-
-Ce qui fonctionne aujourd'hui
-Plusieurs onglets sur TON ordinateur : un onglet animateur + un onglet candidat par élève, chacun avec son avatar. Ça synchronise parfaitement — mais tout le monde doit passer devant ton écran.
-Le fichier mentionne une version serveur (quiz-show-modifie.tar) : c'est celle-là qui relie de vrais téléphones, mais tu ne me l'as pas envoyée et GitHub Pages ne peut pas l'héberger (il ne fait que du statique, pas de serveur).
-Pour jouer avec les téléphones des élèves, deux solutions possibles
-Option 1 — Version serveur locale (la plus fiable) : je te construis la version serveur (Node.js + WebSocket). En classe tu la lances sur ton ordinateur, les téléphones se connectent par le WiFi de la salle via un QR code affichant http://ip-de-ton-pc:3000. Pas besoin d'internet externe, 100 % fiable sur le réseau local. Tu m'envoies le quiz-show-modifie.tar si tu l'as, sinon je repars du fichier corrigé.
-
-Option 2 — WebRTC sans serveur (aucune installation) : je modifie le fichier pour connecter les téléphones via un service de signalisation public (PeerJS). Ça reste un simple fichier à mettre sur GitHub Pages + QR code, comme tu voulais. Réserve importante : ça dépend du WiFi de l'école — si le réseau bloque le WebRTC, ça ne marchera pas, et c'est moins stable que l'option 1.
-
-Ma recommandation : l'option 1 (serveur local) — c'est le seul montage vraiment fiable pour une classe. Dis-moi laquelle tu veux et je te la prépare.
-
-le fichier de base fonctionnait quand il n'y avait que 3 métiers 
-Le jeu a donc 5 métiers maintenant (boucherie, boulangerie, charcuterie, pâtisserie, tourier) et quelque chose a cassé par rapport à la version d'origine. Je vais trouver précisément ce qui ne marche plus.
-
-Les deux fichiers ont 5 métiers — la version d'origine avait 45 QCM/3 sondages par métier, la mienne 90 QCM/12 sondages. Le bug vient donc probablement du JS que j'ai modifié (mélange des choix / tirage). Je compare le code hors données :
-
-Le seul changement JS est dans startShow() (tirage sans répétition + mélange des choix) — il a l'air correct. Le bug peut être dans les données enrichies elles-mêmes. Je valide chaque élément des banques et je teste le jeu en navigateur headless :
-
-0 erreur fatale, mais 197 avertissements — voyons lesquels (des doublons de choix dans un QCM rendraient une question imbattable) :
-
-Les 197 avertissements sont tous des explications vides (cosmétique, pas bloquant). La structure des données est saine. Place au test navigateur — je consulte d'abord le skill de navigation :
-
-Playwright + Chromium sont disponibles. D'abord je comprends le flux du jeu pour écrire un test de bout en bout réaliste :
-
-Le JS extrait ne contient qu'une partie du jeu (il s'arrête après les duels) — il y a plusieurs blocs <script>. Je les compte et je les regroupe :
-
-Le diff JS est sain (les changements sont logiques — le .slice(0,2) corrige même un bug d'affichage des sondages). Je lis la suite du moteur (prononciation, finale, rendu) puis je lance le test de bout en bout :
-
-Le code est cohérent. Je regarde la fin du bloc 1 (rendu animateur + init) pour connaître les handlers exacts, puis j'écris le test :
-
-J'ai maintenant tout le flux en tête. J'écris le test de bout en bout Playwright : spectacle complet sur les 5 métiers avec bots + un onglet candidat qui rejoint la salle, avec capture de toutes les erreurs JS :
-
-Erreur dans mon script de test (pas dans le jeu) : ME n'existe que côté candidat. Je corrige :
-
-Bonne nouvelle : la synchro onglets fonctionne. Je corrige l'appel de test :
-
-Le duel 1 marche ; c'est mon driver qui attendait un écran intermédiaire inexistant (le duel 2 démarre directement). Je corrige la boucle :
-
-Le fichier livré est sain : spectacle complet jouable de bout en bout sur les 5 métiers, synchro multi-onglets vérifiée, aucune erreur JS. Je poursuis les vérifications dans des conditions « GitHub Pages » (HTTP) et sur écran de téléphone, et je vérifie un détail de sondage :
-
-Les données de sondage enrichies ont toutes 2 options — pas de souci. Maintenant je teste dans des conditions « GitHub Pages » (serveur HTTP) et je vérifie l'affichage sur écran de téléphone :
-
-La synchro fonctionne aussi en HTTP. Je corrige l'API viewport dans mon script :
-
-Trouvé un vrai bug d'affichage : défilement horizontal sur l'écran d'accueil candidat à 375px (391px > 375px) — c'est le premier écran que l'élève voit sur son téléphone. Je regarde le CSS :
-
-Le coupable : la grille d'avatars (6 colonnes fixes de boutons emoji ~52px qui ne peuvent pas rétrécir). Je corrige le CSS pour une grille adaptative :
-
-Tout est vert. Vérification visuelle des écrans clés (grille des 5 métiers et accueil candidat corrigé) :
-
-L'écran mobile est propre. Le fichier 1-fichier est donc validé (5 métiers jouables, synchro OK, zéro erreur). Maintenant je m'attaque à la vraie solution pour ton besoin : la version serveur qui connecte les vrais téléphones (comme l'ancienne version 3 métiers qui marchait). Je récupère d'abord une bibliothèque QR :
-
-La bibliothèque QR est prête (MIT). Je vérifie son API puis j'écris le serveur :
-
-L'API QR est createSvgTag(cellSize, margin) et l'init du jeu est repérée. J'écris le serveur (zéro dépendance, SSE) :
-
-Maintenant le script de transformation qui crée la version réseau du jeu à partir du fichier validé :
-
-Les 7 remplacements sont passés. Test de bout en bout de la version serveur avec de vrais onglets navigateur :
-
-Toutes les étapes passent avec 2 candidats réels et zéro erreur JS. Vérification visuelle du salon avec le QR :
-
-Le salon est parfait. Deux textes mentionnent encore « onglets de ce navigateur » — je les adapte à la version serveur :
-
-Simple course de vitesse dans mon test (la page évaluée avant la fin du fetch /api/info). Je rends le test patient :
-
-Tout passe. Je nettoie le processus orphelin du run précédent et je refais un run propre pour valider la séquence complète :
-
-Run propre : tout passe. J'écris la notice d'utilisation et je prépare la livraison :
-
-Le zip est prêt. Le test solo a buté sur un cas de timing (aucun bot ne buzz dans 6 % des cas + chronomètre de duel réel de 15 s). J'élargis la tolérance du test :
-
-
-Thought Process
-Tout est vérifié et livré. Voici le point sur ta remarque :
-
-Le nombre de métiers n'est pas la cause — le fichier 5 métiers fonctionne
-J'ai passé le fichier livré au banc d'essai complet : spectacle joué de bout en bout sur chacun des 5 métiers (15 QCM → cartes Vol → duels → prononciation → sondage → grande finale), synchro entre onglets testée avec un vrai onglet candidat, test aussi en HTTP (conditions GitHub Pages), zéro erreur JavaScript. Au passage : le fichier que tu m'avais envoyé avait déjà 5 métiers (45 QCM et 3 sondages par métier avant mon enrichissement) — la version « 3 métiers qui marchait » dont tu te souviens ne peut pas être ce fichier.
-
-Ce qui marchait avant avec de vrais téléphones, c'était très probablement la version serveur (le fameux quiz-show-modifie.tar mentionné dans la note du fichier). C'est elle qui relie les téléphones — la version 1-fichier n'a jamais pu le faire, quel que soit le nombre de métiers.
-
-Deux vrais bugs d'affichage trouvés et corrigés au passage
-La grille d'avatars débordait sur téléphone (défilement horizontal sur l'écran de connexion de l'élève à 375px) — corrigé avec une grille adaptative.
-Les onglets candidats affichaient toutes les options de sondage alors que seules A et B comptent — corrigé aussi.
-Et surtout : j'ai construit la version serveur qui rend ton idée possible
-C'est exactement le scénario que tu décrivais, mais avec un serveur local au lieu de GitHub Pages (GitHub Pages ne peut pas héberger de serveur) :
-
-Tu lances node serveur.js sur ton ordinateur
-Tu ouvres l'adresse affichée → 🎬 ANIMATEUR → tu choisis un métier
-Le salon affiche un QR code + le code à 4 lettres
-Les élèves le flashent → 📱 CANDIDAT → prénom + avatar → « Je rejoins la salle »
-Tu lances le spectacle → ça se lance sur leurs téléphones
-Testé avec 2 candidats réels connectés via le serveur : inscription, réception des questions, envoi des réponses, révélation — tout passe, zéro erreur. Zéro dépendance à installer, juste Node.js.
-
-Fichiers
-quiz-show-complet.html — version 1-fichier corrigée (onglets du même navigateur, GitHub Pages OK)
-quiz-show-serveur.zip — la version téléphones à décompresser chez toi
-LISEZMOI.md — démarrage en 2 minutes + dépannage (pare-feu, WiFi d'école, port occupé)
-Dernier conseil pratique : si le WiFi de ton école isole les appareils entre eux (fréquent), la notice explique la parade — le partage de connexion de ton propre téléphone.
-
-Generated files
-6
-File
-quiz-show-serveur
-· zip
-Markdown
-LISEZMOI
-· md
-File
-qrcode
-· js
-HTML
-index
-· html
-File
-serveur
-· js
-HTML
-quiz-show-complet
-· html
-Send a Message
-
-
-
-GLM-5.3-Flash
-Max
-🎬 Quiz Show — VERSION SERVEUR (les vrais téléphones se connectent)
-Cette version relie de vrais téléphones : les élèves flashent un QR code,
-créent leur avatar et jouent depuis leur navigateur, pendant que tu animes
-depuis ton ordinateur. C'est le fonctionnement de l'ancienne version 3 métiers,
-avec les 5 métiers enrichis (90 QCM, 60 mots, 100+ réponses rapides et
-12 sondages par métier).
-
-⚠️ Cette version ne se met PAS sur GitHub Pages : elle a besoin d'un petit
-serveur lancé sur ton ordinateur (c'est ce serveur qui relie les téléphones).
-
-Ce qu'il faut
-Node.js sur ton ordinateur (version 14 ou plus) — gratuit sur
-https://nodejs.org (choisis « LTS »). Pour vérifier : node --version.
-Un ordinateur et les téléphones sur le même réseau WiFi.
-Démarrage (2 minutes)
-Double-clique le dossier quiz-show-serveur (ou ouvre un terminal dedans).
-Lance :
-text
-node serveur.js
-Le serveur affiche une adresse du genre http://192.168.1.42:3000.
-Sur TON ordinateur, ouvre l'adresse « sur CET ordinateur »
-(http://localhost:3000) et choisis 🎬 ANIMATEUR.
-Choisis un métier : le salon affiche le code à 4 lettres + un
-QR code. Les élèves le flashent avec l'appareil photo du téléphone,
-la page s'ouvre → 📱 CANDIDAT → ils entrent le code + leur prénom,
-choisissent leur avatar → « JE REJOINS LA SALLE ».
-Tu vois arriver les prénoms dans le salon → ▶️ LANCER LE SPECTACLE.
-Tu peux ajouter 3 bots (case 🤖 dans le salon) pour tester seul ou compléter
-une petite classe. Jusqu'à 14 candidats réels.
-
-En cas de problème
-Symptôme
-Solution
-« Le port 3000 est déjà utilisé »	node serveur.js 3001 (ou 3002…) — le QR affiché s'adapte tout seul.
-Le téléphone n'ouvre pas la page	Vérifie que le téléphone est sur le même WiFi que l'ordinateur (pas sur la 4G).
-« Impossible d'accéder au site » sur le téléphone	Autorise Node.js dans le pare-feu (Windows : « Autoriser l'accès » sur les réseaux privés au premier lancement).
-Ça ne marche toujours pas	Certains WiFi d'école isolent les appareils entre eux (AP isolation). Teste alors avec le partage de connexion (hotspot) de ton propre téléphone : ordinateur ET téléphones branchés dessus — ça contourne le blocage.
-L'adresse change d'un jour à l'autre	C'est normal (l'IP WiFi change) : le QR affiché est toujours le bon, regarde aussi la fenêtre du serveur.
-
-Règles du jeu (rappel)
-15 QCM en simultané (100 pts + bonus de rapidité),
-4 fenêtres de cartes Vol 🃏 (voler ¼ des points d'un rival, max 200),
-2 duels de buzz ⚡ (+300 / −100),
-12 mots de prononciation 🗣️ (+200 / +100 / 0),
-1 sondage surprise 📊 (+50 aux électeurs de la majorité),
-Grande finale 👑 : les 2 premiers, 6 réponses rapides au buzz (+400 / −200).
-Tirage sans répétition entre les parties (le navigateur de l'animateur
-retient les questions déjà sorties ; réinitialise le localStorage pour tout
-re-passer dès le début) et mélange des réponses à chaque partie.
-
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz Show — jeu complet (un seul fichier)</title>
+<title>Quiz Show — version serveur</title>
 <style>
 :root{--bg:#0b1020;--panel:#121a33;--panel2:#18224a;--line:#2a3560;--ink:#f7ecd9;--dim:#9aa5c4;--gold:#ffc21c;--gold2:#e0a800;--good:#31c46f;--bad:#e5484d;--info:#58a6ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -416,6 +126,10 @@ h3.mid{font-size:20px;font-weight:800;text-transform:uppercase;margin-bottom:8px
 .speaking{animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.55}}
 @media (max-width:640px){.choices,.pollOpts,.rolegrid{grid-template-columns:1fr}.word{font-size:32px}.qtext{font-size:18px}.avbtn{font-size:22px}}
+.qrbox{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px auto 0;max-width:480px;background:#101a3d;border:1px dashed var(--gold);border-radius:14px;padding:12px 18px;text-align:left}
+.qrbox #qrimg svg{width:96px;height:96px;display:block}
+.urlbig{font-size:14px;font-weight:900;color:var(--gold);word-break:break-all}
+@media (max-width:640px){.qrbox{flex-direction:column}.qrbox #qrimg svg{width:120px;height:120px}}
 </style>
 </head>
 <body>
@@ -433,6 +147,7 @@ h3.mid{font-size:20px;font-weight:800;text-transform:uppercase;margin-bottom:8px
 </div>
 <div class="hostbar" id="hostbar" hidden><div class="inner" id="hostbtns"></div></div>
 <div class="toasts" id="toasts"></div>
+<script src="qrcode.js"></script>
 <script>
 'use strict';
 /* ===== Données réelles extraites du projet (5 thèmes) ===== */
@@ -458,25 +173,33 @@ let timers = [];
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const later = (fn, ms) => { timers.push(setTimeout(fn, Math.max(60, ms * BOT_DELAY))); };
 
-/* ===== Réseau local (BroadcastChannel + repli localStorage) ===== */
+/* ===== Réseau serveur (SSE + POST) — relie de vrais téléphones ===== */
 const myTag = 't' + Math.random().toString(36).slice(2, 9);
-let bc = null, seq = 0;
+let es = null, seq = 0, QS_INFO = null, QS_URL = '';
 const myCode = () => (ROLE === 'host' ? S.code : ME && ME.code);
+try { fetch('/api/info').then((r) => r.json()).then((j) => { QS_INFO = j; QS_URL = j.url; render(); }).catch(() => {}); } catch (e) {}
 function netInit(code) {
-  try { bc = new BroadcastChannel('qs-' + code); bc.onmessage = (e) => handleMsg(e.data); } catch (e) { bc = null; }
-}
-function netSend(m) {
-  m._from = myTag; m._seq = ++seq; m.code = m.code || myCode();
-  if (bc) try { bc.postMessage(m); } catch (e) {}
+  try { if (es) es.close(); } catch (e) {}
+  const url = '/api/stream?role=' + (ROLE === 'host' ? 'host' : 'player')
+    + '&code=' + encodeURIComponent(code)
+    + '&cid=' + encodeURIComponent(ME ? ME.cid : '') + '&tag=' + myTag;
   try {
-    const k = 'qsmsg-' + m.code + '-' + Date.now() + '-' + m._seq;
-    localStorage.setItem(k, JSON.stringify(m));
-    setTimeout(() => { try { localStorage.removeItem(k); } catch (e) {} }, 4000);
-  } catch (e) {}
+    es = new EventSource(url);
+    es.onmessage = (e) => { try { handleMsg(JSON.parse(e.data)); } catch (err) {} };
+    es.onopen = () => { if (ROLE === 'player' && ME && !selfIn()) netSend({ t: 'join', cid: ME.cid, name: ME.name, av: ME.av, code: ME.code }); };
+  } catch (e) { es = null; }
 }
-window.addEventListener('storage', (e) => {
-  if (e.key && e.key.startsWith('qsmsg-') && e.newValue) { try { handleMsg(JSON.parse(e.newValue)); } catch (err) {} }
-});
+async function netSend(m) {
+  m._from = myTag; m._seq = ++seq; m.code = m.code || myCode();
+  const ep = m.t === 'state' ? '/api/state' : m.t === 'join' ? '/api/join' : m.t === 'action' ? '/api/action' : null;
+  if (!ep) return;
+  try { await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(m) }); } catch (e) {}
+}
+function drawQR() {
+  const el = document.getElementById('qrimg');
+  if (!el || !QS_URL || typeof qrcode === 'undefined') return;
+  try { const qr = qrcode(0, 'M'); qr.addData(QS_URL); qr.make(); el.innerHTML = qr.createSvgTag(4, 2); } catch (e) { el.innerHTML = ''; }
+}
 function handleMsg(m) {
   if (!m || m._from === myTag || m.code !== myCode()) return;
   if (ROLE === 'host') {
@@ -526,10 +249,10 @@ function becomePlayer() {
 /* ===== Host : salon ===== */
 function pickTheme(id) {
   S.theme = DATA.find((t) => t.id === id);
-  S.code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+  S.code = (QS_INFO && QS_INFO.code) || Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
   S.phase = 'lobby'; S.players = []; S.botsEnabled = false;
   netInit(S.code); broadcast(); render();
-  toast(`Salle ${S.code} ouverte — les onglets candidats peuvent rejoindre avec ce code.`);
+  toast(`Salle ${S.code} ouverte — les élèves rejoignent avec le QR affiché ou ce code.`);
   toggleBots(true);
 }
 function toggleBots(on) {
@@ -885,9 +608,9 @@ function renderHeader() {
   hn.hidden = count === 0;
   if (!hn.hidden) hn.innerHTML = '👥 <b>' + count + '</b>/14';
   nt.innerHTML = ROLE === 'home'
-    ? '🧩 <b>Le jeu complet, sans serveur.</b> Ouvre ce fichier dans <b>plusieurs onglets du même navigateur</b> : un onglet 🎬 ANIMATEUR + un onglet 📱 CANDIDAT par joueur (jusqu\'à 14). Les onglets se synchronisent automatiquement. ⚠️ Sans serveur, ça ne relie pas de vrais téléphones : pour ça, déploie la version serveur (quiz-show-modifie.tar).'
+    ? '🖥️ <b>Version serveur.</b> Choisis 🎬 ANIMATEUR : le salon affiche un QR code — les élèves le flashent avec leur téléphone (même WiFi) et rejoignent la partie avec leur avatar. Jusqu\'à 14 candidats.'
     : ROLE === 'host'
-      ? '🎬 Tu animes. Les candidats jouent depuis leurs onglets 📱 de ce navigateur — garde cet onglet ouvert. Boutons d\'animation en bas d\'écran.'
+      ? '🎬 Tu animes. Les candidats répondent depuis leurs téléphones (QR affiché dans le salon) — garde cet onglet ouvert. Boutons d\'animation en bas d\'écran.'
       : '📱 Tu es candidat. Laisse cet onglet ouvert et surveille l\'écran : tes boutons arrivent à chaque étape.';
 }
 function renderPlayersStrip() {
@@ -941,6 +664,7 @@ function renderHost() {
     H(`<div class="center">
       <p class="mini">LES CANDIDATS JOIGNENT LA SALLE AVEC CE CODE</p>
       <div class="code-big">${S.code}</div>
+      <div class="qrbox"><div><p class="mini">📞 REJOINDRE AVEC UN TÉLÉPHONE (même WiFi)</p><div class="urlbig">${QS_URL || ''}</div></div><div id="qrimg"></div></div>
       <div style="margin-top:14px;font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.06em">CANDIDATS (${S.players.length}/14)</div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
         ${S.players.map((p) => `<div class="pbadge"><span>${p.av} ${esc(p.name)}</span><span class="cd">🃏×${STEAL_CARDS}</span>${p.bot ? '<span class="cd">bot</span>' : ''}</div>`).join('') || '<span class="mini">Personne pour l\'instant…</span>'}
@@ -948,6 +672,7 @@ function renderHost() {
       <label class="checkline"><input type="checkbox" ${S.botsEnabled ? 'checked' : ''} onchange="toggleBots(this.checked)"> 🤖 Ajouter 3 bots (pour tester ou jouer solo)</label>
       <p class="sub" style="margin-top:14px">Chaque candidat reçoit <b style="color:var(--gold)">4 cartes Vol 🃏</b> — jouables dans les 4 fenêtres du spectacle.</p>
     </div>`);
+    setTimeout(drawQR, 0);
     hostBtns([['▶️ LANCER LE SPECTACLE', startShow, '', !S.players.length]]);
     return;
   }
@@ -1086,7 +811,7 @@ function renderPlayerHome() {
   const saved = (() => { try { return JSON.parse(localStorage.getItem('qs-player') || 'null'); } catch (e) { return null; } })();
   $('#stage').innerHTML = `<div class="phone center">
     <h2 class="big">📱 Rejoindre la partie</h2>
-    <p class="sub">Ouvre l'onglet 🎬 animateur d'abord : il affiche le code de salle à 4 lettres.</p>
+    <p class="sub">Flashe le QR affiché par l'animateur (même WiFi), ou entre le code à 4 lettres affiché au tableau.</p>
     <div style="max-width:340px;margin:16px auto 0;text-align:left">
       <p class="mini">CODE DE SALLE</p>
       <input class="inp" id="join-code" maxlength="4" placeholder="ABCD" style="text-transform:uppercase" autocomplete="off">
@@ -1251,7 +976,7 @@ function renderHome() {
     <p class="sub">Le jeu complet en un seul fichier : 15 QCM, 4 fenêtres de cartes Vol, duels de buzz, prononciation jugée en direct, sondage surprise, grande finale.<br><b>Un onglet 🎬 animateur + un onglet 📱 candidat par joueur</b> — tous dans ce même navigateur.</p>
     <div class="rolegrid">
       <button class="mode" onclick="becomeHost()"><div class="t">🎬 ANIMATEUR</div><p>Tu ouvres le plateau, choisis le thème, lances le spectacle et juges les duels et la prononciation. Le code de salle s'affiche pour les candidats.</p></button>
-      <button class="mode" onclick="becomePlayer()"><div class="t">📱 CANDIDAT</div><p>Tu rejoins la salle avec le code, tu réponds aux QCM, tu buzzer, tu joues tes cartes Vol et tu votes — depuis ton propre onglet.</p></button>
+      <button class="mode" onclick="becomePlayer()"><div class="t">📱 CANDIDAT</div><p>Tu rejoins la salle depuis ton téléphone (QR ou code), tu réponds aux QCM, tu buzzer, tu joues tes cartes Vol et tu votes.</p></button>
     </div>
     ${snap && snap.code ? `<div class="btnrow"><button class="btn ghost small" onclick="resumeHost()">↩️ Reprendre la salle ${esc(snap.code)} (animateur)</button></div>` : ''}
   </div>`;
